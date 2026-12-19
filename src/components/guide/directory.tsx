@@ -11,8 +11,14 @@ import {
   type Lang,
   type Category,
 } from "@/lib/guide/places";
-import { directoryPath, guides, placePath } from "@/lib/guide/guides";
-import { areaPath } from "@/lib/guide/paths";
+import Link from "next/link";
+import {
+  directoryPath,
+  guides,
+  placePath,
+  guidePath,
+} from "@/lib/guide/guides";
+import { areaPath, businessPath } from "@/lib/guide/paths";
 import { getAllRestaurants } from "@/lib/restaurants-service";
 import { Catalog, type Row } from "./catalog";
 import { Crumbs, Cards, Areas, Heading, IndexData } from "./shared";
@@ -25,10 +31,13 @@ const aliases: Record<Category, string> = {
   tacos: "taquerías taqueria tacos food comer lunch",
   bars: "bar bars bares cocktail cocktails drinks cocteles mezcal",
   parks: "park parks garden plaza parque parques plazas walks paseos",
-  art: "museos museo museums museum art arte cultura cinema cine galerías",
+  art: "museos museo museums museum art arte cultura cinema cine galerías teatro theatre música music",
   landmarks: "architecture arquitectura monumentos monuments",
   books: "books bookstore bookstores librería librerías libros",
-  shops: "market shopping mercado mercados compras",
+  shops: "market shopping tiendas mercado mercados compras diseño ropa fashion",
+  hotels:
+    "hotel hoteles boutique hoteles hospedaje alojamiento dormir stays suites",
+  dessert: "neveria nieves helado heladeria ice cream",
   services: "barber barbershop barbería corte",
 };
 export default async function Directory({
@@ -87,8 +96,14 @@ export default async function Directory({
   }
   const related = area
     ? guides
-        .filter((g) => g.ids.some((id) => subset.includes(places[id])))
-        .slice(0, 4)
+        .filter((g) => g.ids.some((id) => places[id].area === area))
+        .sort(
+          (a, b) =>
+            b.ids.filter((id) => places[id].area === area).length /
+              b.ids.length -
+            a.ids.filter((id) => places[id].area === area).length /
+              a.ids.length,
+        )
     : [];
   return (
     <main lang={lang} className="guide shell interior">
@@ -118,6 +133,12 @@ export default async function Directory({
               ? "Explora por colonia, busca una dirección o guarda lugares para tu próxima salida."
               : "Explore by neighborhood, look up an address or save places for your next outing."}
         </p>
+        <Link className="under business-link" href={businessPath(lang)}>
+          {es
+            ? "Solicita una ficha para tu negocio"
+            : "Request a listing for your business"}{" "}
+          ↗
+        </Link>
       </IllustratedHeading>
       <IndexData items={rows} />
       <Catalog
@@ -133,7 +154,24 @@ export default async function Directory({
       {related.length > 0 && (
         <section className="band">
           <Heading>{es ? "Guías de la zona" : "Guides to the area"}</Heading>
-          <Cards items={related} lang={lang} leadArt={leadArt} />
+          <Cards items={related.slice(0, 4)} lang={lang} leadArt={leadArt} />
+          {related.length > 4 && (
+            <details className="more-local">
+              <summary>
+                {es ? "Más guías de la zona" : "More guides to the area"} (
+                {related.length - 4})
+              </summary>
+              <ul>
+                {related.slice(4).map((g) => (
+                  <li key={g.slug.en}>
+                    <Link className="under" href={guidePath(g, lang)}>
+                      {g.title[lang]} ↗
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
       <Areas lang={lang} />

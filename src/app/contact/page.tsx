@@ -58,7 +58,12 @@ export default function ContactPage() {
         newsletter,
         website: website || undefined,
       }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setStatus("error");
+      setErrorMessage("We couldn’t confirm delivery. Please try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
@@ -81,7 +86,7 @@ export default function ContactPage() {
             Thanks, {name.trim() || "you"}
           </h1>
           <p className="text-muted-foreground leading-relaxed">
-            Thanks, {name.trim() || "you"}. We&apos;ll get back to you soon.
+            Your message has reached the team.
           </p>
         </div>
       </main>
@@ -100,8 +105,7 @@ export default function ContactPage() {
             Get in touch
           </h1>
           <p className="text-muted-foreground leading-relaxed max-w-2xl">
-            Readers, advertisers, collaborators — all welcome. We read and
-            respond to every message.
+            Send a correction, a question or a note to the editors.
           </p>
         </IllustratedHeading>
 
@@ -196,13 +200,10 @@ export default function ContactPage() {
           </div>
           <div className="lg:pl-8 border-t lg:border-t-0 lg:border-l border-border pt-8 lg:pt-0">
             <p className="font-serif text-lg text-foreground mb-4">
-              La Condesa, Mexico City
+              Have a local business?
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We&apos;re a neighborhood publication focused on La Condesa. If you
-              have something to share — a new place, a correction, an idea for a
-              story or a collaboration — write to us. No bots: a person reads
-              every message.
+              <a href="/business" className="underline underline-offset-4">Request a listing, commission a story or share news ↗</a>
             </p>
           </div>
         </div>

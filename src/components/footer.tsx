@@ -19,8 +19,8 @@ export function Footer() {
     ["/about", es ? "Nosotros" : "About"],
     ["/team", es ? "Equipo" : "Team"],
     [
-      es ? "/nueva-apertura" : "/submit",
-      es ? "Sugerir lugar" : "Suggest a place",
+      es ? "/es/negocios" : "/business",
+      es ? "Para negocios" : "For businesses",
     ],
     ["/contact", es ? "Contacto" : "Contact"],
     ["/subscribe", es ? "Boletín" : "Newsletter"],

@@ -2,7 +2,7 @@ import { Fan, Landmark } from "./landmarks";
 import { pairings } from "@/lib/guide/pairings";
 import type { PlaceId } from "@/lib/guide/places";
 import { Illustration } from "./illustration";
-import { placeArt } from "@/lib/guide/art";
+import { artPath, placeArt } from "@/lib/guide/art";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Footprints } from "lucide-react";
 import {
@@ -21,7 +21,13 @@ import {
   themes,
   type Guide,
 } from "@/lib/guide/guides";
-import { origin, areaPath, mapUrl, mapQuery } from "@/lib/guide/paths";
+import {
+  businessPath,
+  origin,
+  areaPath,
+  mapUrl,
+  mapQuery,
+} from "@/lib/guide/paths";
 import { Cards, Crumbs, Heading, IndexData, JsonLd } from "./shared";
 import { Save } from "./catalog";
 
@@ -153,6 +159,14 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           {es ? "Explora" : "Explore"} {areas[p.area].name} ↗
         </Link>
       </aside>
+      {!["parks", "landmarks"].includes(p.category) && (
+        <Link className="under business-link" href={businessPath(lang)}>
+          {lang === "es"
+            ? "¿Es tu negocio? Solicita una actualización"
+            : "Is this your business? Request an update"}{" "}
+          ↗
+        </Link>
+      )}
       <NextReads items={related.slice(0, 4)} lang={lang} leadArt={art} />
     </main>
   );
@@ -188,6 +202,20 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
       />
       <IndexData
         items={stops.map((p) => ({ name: p.name, href: placePath(p, lang) }))}
+      />
+      <JsonLd
+        value={{
+          "@type": "Article",
+          mainEntityOfPage: origin + guidePath(g, lang),
+          headline: g.title[lang],
+          description: g.intro[lang],
+          image: origin + artPath(g.art),
+          inLanguage: es ? "es-MX" : "en",
+          author: { "@type": "Organization", name: "La Condesa", url: origin },
+          about: [...new Set(stops.map((p) => areas[p.area].name))].map(
+            (name) => ({ "@type": "Place", name: name + ", CDMX" }),
+          ),
+        }}
       />
       <article>
         <header className="split">
@@ -240,13 +268,34 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
                     <MapPin size={16} />
                     {p.address} ↗
                   </a>
-                  <p>{p.note[lang]}</p>
+                  <p>{g.notes?.[g.ids[i]]?.[lang] ?? p.note[lang]}</p>
                   <Source p={p} lang={lang} />
                 </div>
                 <Save slug={p.slug} name={p.name} lang={lang} />
               </li>
             ))}
           </ol>
+          {g.question && g.answer && (
+            <aside className="guide-answer">
+              <h2>{g.question[lang]}</h2>
+              <p>{g.answer[lang]}</p>
+              {g.sources && (
+                <div className="official-links">
+                  {g.sources.map(([name, url]) => (
+                    <a
+                      key={url}
+                      href={url}
+                      className="under"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {name} <ArrowUpRight size={15} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </aside>
+          )}
         </div>
       </article>
       <NextReads items={related} lang={lang} leadArt={g.art} />

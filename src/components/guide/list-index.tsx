@@ -23,8 +23,8 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
         <h1>{es ? "Guías de barrio" : "Neighborhood guides"}</h1>
         <p className="deck">
           {es
-            ? "Elige un tema y encuentra un plan para hoy."
-            : "Pick a theme for an afternoon in Mexico City."}
+            ? `${guides.length} guías de cafés, restaurantes, hoteles y paseos por la Condesa, la Roma y sus alrededores.`
+            : `${guides.length} guides to cafés, restaurants, hotels and walks in Condesa, Roma and nearby neighborhoods.`}
         </p>
       </IllustratedHeading>
       <IndexData

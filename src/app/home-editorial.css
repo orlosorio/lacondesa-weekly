@@ -470,6 +470,12 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 42px clamp(18px, 1.9vw, 32px);
 }
+@media (min-width: 741px) {
+  .guide-grid:has(> :last-child:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 925px;
+  }
+}
 .selection .guide-grid,
 .guide-grid:has(> :last-child:nth-child(3)),
 .guide-grid:has(> :last-child:nth-child(6)) {
@@ -958,6 +964,43 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   height: auto;
   aspect-ratio: 1.5;
   max-height: 530px;
+}
+.guide-answer {
+  padding: 32px 0 6px;
+  border-top: 1px solid var(--rule);
+}
+.guide .guide-answer h2 {
+  font-size: clamp(26px, 2.4vw, 36px);
+}
+.guide-answer p {
+  font-size: clamp(16px, 1.6vw, 18px);
+  line-height: 1.7;
+  margin-top: 14px;
+}
+.official-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 20px;
+}
+.more-local {
+  margin-top: 32px;
+  border-top: 1px solid var(--rule);
+  padding-top: 22px;
+}
+.more-local summary {
+  cursor: pointer;
+  font-size: 16px;
+}
+.more-local ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 15px 30px;
+  margin-top: 21px;
+}
+.more-local a:hover,
+.official-links a:hover {
+  text-decoration: underline;
 }
 .read {
   max-width: 780px;
@@ -1467,5 +1510,186 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   }
   .controls select {
     font-size: 12px;
+  }
+}
+
+/* Business invitations and editorial inbox */
+.business-link {
+  margin: 18px 0 6px;
+  color: var(--clay);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+}
+.business-link:hover {
+  color: var(--ink);
+}
+.business-link + .band {
+  margin-top: 30px;
+}
+.business-invite {
+  display: flex;
+  gap: 4%;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+}
+.business-invite .district-art {
+  width: 24%;
+  aspect-ratio: 1.6;
+}
+.business-invite .pill {
+  flex: none;
+  margin-left: auto;
+}
+.business-invite h2,
+.inquiry-done h2 {
+  margin: 9px 0 12px;
+}
+.business-invite p:not(.kicker) {
+  max-width: 56ch;
+  color: var(--soft);
+}
+.business .district-art {
+  object-position: center 35%;
+}
+.inquiry,
+.inquiry-done {
+  margin-top: clamp(28px, 4vw, 58px);
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(30px, 4vw, 58px);
+}
+.inquiry {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  gap: 9%;
+}
+.inquiry legend {
+  margin-bottom: 23px;
+}
+.inquiry-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding-block: 22px;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.inquiry-options label:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.inquiry-options strong {
+  display: block;
+  color: var(--ink);
+  font: 400 clamp(22px, 2vw, 30px)/1.2 var(--display);
+  margin-bottom: 6px;
+  letter-spacing: -0.03em;
+}
+.inquiry-options input {
+  margin-top: 5px;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--clay);
+}
+.inquiry-options input:checked + span strong,
+.inquiry-options label:hover strong,
+.inquiry [role="alert"] {
+  color: var(--clay);
+}
+.inquiry-options label:has(input:checked) {
+  border-top-color: var(--clay);
+}
+.inquiry-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 23px 28px;
+  align-content: start;
+  font-size: 15px;
+}
+.inquiry-fields label {
+  font-weight: 500;
+}
+.inquiry-wide {
+  grid-column: 1/-1;
+}
+.inquiry-fields input:not([type="hidden"]),
+.inquiry-fields textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 0;
+  color: var(--ink);
+  border-bottom: 1px solid #859488;
+  border-radius: 0;
+  font: 400 16px/1.5 var(--text);
+}
+.inquiry-fields textarea {
+  border: 1px solid #859488;
+  padding: 12px;
+  resize: vertical;
+  margin-top: 12px;
+}
+.inquiry :is(input, textarea):focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
+.inquiry-note {
+  display: block;
+  color: var(--soft);
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.inquiry-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inquiry [role="alert"],
+.inquiry button,
+.inquiry-done button {
+  margin-top: 18px;
+}
+.inquiry button:disabled {
+  opacity: 0.65;
+}
+@media (max-width: 850px) {
+  .inquiry {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .inquiry-options label {
+    padding-block: 15px;
+  }
+  .business-invite {
+    flex-direction: column;
+    align-items: start;
+    gap: 20px;
+  }
+  .business-invite .pill {
+    margin-left: 0;
+  }
+  .business-invite .district-art {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 2.5;
+    object-position: center 35%;
+  }
+}
+@media (max-width: 540px) {
+  .inquiry-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+.business h1 {
+  text-wrap: balance;
+}
+@media (min-width: 931px) and (max-width: 1099px) {
+  .desktop-nav .newsletter-nav {
+    display: none;
   }
 }

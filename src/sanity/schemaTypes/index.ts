@@ -1,3 +1,4 @@
+import { businessInquiry } from "./businessInquiry";
 import { type SchemaTypeDefinition } from "sanity";
 import { article } from "./article";
 import { testimonial } from "./testimonial";
@@ -13,6 +14,7 @@ import { wallOfLoveVote } from "./wallOfLoveVote";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
+    businessInquiry,
     article,
     testimonial,
     archiveIssue,

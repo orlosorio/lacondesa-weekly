@@ -1,9 +1,13 @@
+import { features } from "./field-guides";
 import { pair, places, type Copy, type PlaceId, type Lang } from "./places";
 
 export const themes = {
   coffee: pair("Coffee & bread", "Café y pan"),
   walk: pair("Walks", "Paseos"),
   food: pair("Food & drink", "Comida y bebida"),
+  night: pair("After dark", "De noche"),
+  stay: pair("Where to stay", "Hospedaje"),
+  shopping: pair("Shopping", "Tiendas"),
   culture: pair("Culture", "Cultura"),
   local: pair("Local life", "Vida de barrio"),
 };
@@ -16,10 +20,15 @@ type Guide = {
   intro: Copy;
   tip: Copy;
   ids: PlaceId[];
+  notes?: Partial<Record<PlaceId, Copy>>;
+  question?: Copy;
+  answer?: Copy;
+  sources?: [string, string][];
   route?: boolean;
 };
 
 export const guides: Guide[] = [
+  ...features,
   {
     slug: pair("best-coffee-shops-condesa", "cafeterias-en-la-condesa"),
     title: pair("5 coffee stops in La Condesa", "5 cafeterías en la Condesa"),

@@ -15,7 +15,10 @@ import {
 
 export const areaPath = (a: Area, l: Lang) => directoryPath(l) + "/" + a;
 export const origin = "https://lacondesa.mx";
+export const businessPath = (l: Lang) =>
+  l === "es" ? "/es/negocios" : "/business";
 export const paths = [
+  { en: businessPath("en"), es: businessPath("es") },
   { en: "/", es: "/es" },
   { en: directoryPath("en"), es: directoryPath("es") },
   { en: listsPath("en"), es: listsPath("es") },

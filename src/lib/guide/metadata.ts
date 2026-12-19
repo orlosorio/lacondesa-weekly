@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { areas, categories, type Place, type Lang, type Area } from "./places";
 import { type Guide, guidePath, listsPath, directoryPath } from "./guides";
-import { areaPath, origin, translations } from "./paths";
+import { businessPath, areaPath, origin, translations } from "./paths";
 import { areaArt, artPath, placeArt } from "./art";
 
 function meta(
@@ -56,20 +56,33 @@ export function homeMeta(l: Lang) {
         "Explore Mexico City’s cafés, restaurants, museums and parks. Find local guides and walking routes in Condesa, Roma Norte, Juárez and along Reforma.",
       );
 }
+export function businessMeta(l: Lang) {
+  return meta(
+    l,
+    businessPath(l),
+    l === "es"
+      ? "Para negocios de la Condesa y la Roma"
+      : "For local businesses in Condesa and Roma",
+    l === "es"
+      ? "Solicita una ficha en el directorio, encarga contenido para tu negocio o comparte una apertura, evento o noticia de la Condesa y Roma Norte con la redacción."
+      : "Request a directory listing, commission content for your business or share an opening, event or news from Condesa and Roma Norte with our editors.",
+    "negocios",
+  );
+}
 export function listMeta(l: Lang) {
   return l === "es"
     ? meta(
         l,
         listsPath(l),
         "Guías de la Condesa, Roma y Reforma",
-        "Dónde comer y qué visitar en CDMX. Elige una ruta a pie, una taquería o un museo en la Condesa, Roma, Juárez y Chapultepec.",
+        "Dónde comer, qué visitar y dónde hospedarte en la Condesa y Roma Norte. Guías de barrio con direcciones, mapas y rutas a pie en CDMX.",
         "notes",
       )
     : meta(
         l,
         listsPath(l),
         "Mexico City guides to Condesa, Roma & Reforma",
-        "Where to eat, drink and walk in Mexico City. Browse guides to tacos, cafés, parks and museums in Condesa, Roma, Juárez and Chapultepec.",
+        "Where to eat, stay and explore in Condesa and Roma Norte. Discover Mexico City on foot with local guides to restaurants, boutique hotels, cafés and art.",
         "notes",
       );
 }

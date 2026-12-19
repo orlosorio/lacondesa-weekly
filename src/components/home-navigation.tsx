@@ -58,7 +58,17 @@ export function HomeNavigation({
       >
         {es ? "Revista" : "Journal"}
       </Link>
-      <Link href={home + "#newsletter"}>{es ? "Boletín" : "Newsletter"}</Link>
+      <Link className="newsletter-nav" href={home + "#newsletter"}>
+        {es ? "Boletín" : "Newsletter"}
+      </Link>
+      <Link
+        href={es ? "/es/negocios" : "/business"}
+        aria-current={
+          pathname === (es ? "/es/negocios" : "/business") ? "page" : undefined
+        }
+      >
+        {es ? "Negocios" : "Business"}
+      </Link>
     </>
   );
   const language = (

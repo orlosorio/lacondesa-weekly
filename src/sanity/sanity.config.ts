@@ -13,13 +13,32 @@ export default defineConfig({
   basePath: "/studio",
   projectId,
   dataset,
-  schema,
+  schema: {
+    ...schema,
+    templates: (templates) => templates.filter((t) => t.schemaType !== "businessInquiry"),
+  },
+  document: {
+    // A duplicate created with an auto-generated root ID could be public.
+    actions: (actions, context) => context.schemaType === "businessInquiry"
+      ? actions.filter(action => action.action === "delete") : actions,
+  },
   plugins: [
     structureTool({
       structure: (S) =>
         S.list()
           .title("Content")
           .items([
+            S.listItem()
+              .id("solicitudes")
+              .title("Solicitudes y contacto")
+              .child(
+                S.documentList().id("solicitudes")
+                  .title("Solicitudes y contacto")
+                  .schemaType("businessInquiry")
+                  .filter('_type == "businessInquiry" && _id in path("inbox.**")')
+                  .defaultOrdering([{ field: "receivedAt", direction: "desc" }])
+                  .initialValueTemplates([])
+              ),
             S.documentTypeListItem("article").title("Journal — stories & reviews"),
             S.documentTypeListItem("listicle").title("Lists & guides"),
             S.documentTypeListItem("historia").title("People — interviews"),

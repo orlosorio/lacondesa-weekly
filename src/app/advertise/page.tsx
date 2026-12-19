@@ -1,10 +1,6 @@
-"use client";
-
 import { IllustratedHeading } from "@/components/guide/illustration";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Loader2, Users, Mail, MapPin, TrendingUp } from "lucide-react";
+import { Check, Users, Mail, MapPin, TrendingUp } from "lucide-react";
 
 const stats = [
   { label: "Active Subscribers", sublabel: "Growing every week", value: "2,000+", icon: Users },
@@ -56,23 +52,6 @@ const tiers = [
 ];
 
 export default function AdvertisePage() {
-  const [formStatus, setFormStatus] = useState<"idle" | "loading" | "success">("idle");
-  const [formData, setFormData] = useState({
-    businessName: "",
-    contactName: "",
-    email: "",
-    placement: "",
-    message: "",
-  });
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormStatus("loading");
-    await new Promise((r) => setTimeout(r, 1200));
-    console.log("Advertise form:", formData);
-    setFormStatus("success");
-  };
-
   return (
     <main className="pt-20 lg:pt-24">
       {/* Hero */}
@@ -199,127 +178,10 @@ export default function AdvertisePage() {
         </div>
       </section>
 
-      {/* Contact form */}
-      <section className="py-16 lg:py-24">
-        <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <h2 className="font-serif text-2xl lg:text-3xl font-semibold text-foreground mb-4">
-              Get in Touch
-            </h2>
-            <p className="text-muted-foreground">
-              Tell us about your business and we&apos;ll get back to you within
-              24 hours.
-            </p>
-          </div>
-
-          {formStatus === "success" ? (
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-8 text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                <Check className="h-6 w-6 text-primary" />
-              </div>
-              <p className="text-lg font-medium text-foreground">
-                Thanks for reaching out.
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                We&apos;ll review your inquiry and get back to you within 24
-                hours.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Business Name
-                  </label>
-                  <input
-                    required
-                    value={formData.businessName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, businessName: e.target.value })
-                    }
-                    className="w-full rounded-md border border-border bg-white h-10 px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-foreground">
-                    Contact Name
-                  </label>
-                  <input
-                    required
-                    value={formData.contactName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, contactName: e.target.value })
-                    }
-                    className="w-full rounded-md border border-border bg-white h-10 px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  className="w-full rounded-md border border-border bg-white h-10 px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Which placement interests you?
-                </label>
-                <select
-                  required
-                  value={formData.placement}
-                  onChange={(e) =>
-                    setFormData({ ...formData, placement: e.target.value })
-                  }
-                  className="w-full rounded-md border border-border bg-white h-10 px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                >
-                  <option value="">Select a placement</option>
-                  <option value="promoted-event">Promoted Event</option>
-                  <option value="standard-banner">Standard Banner</option>
-                  <option value="premium-featured">Premium Featured</option>
-                  <option value="not-sure">Not sure yet</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
-                  Tell us about your business
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={formData.message}
-                  onChange={(e) =>
-                    setFormData({ ...formData, message: e.target.value })
-                  }
-                  className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={formStatus === "loading"}
-                className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                {formStatus === "loading" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  "Get in Touch"
-                )}
-              </Button>
-            </form>
-          )}
-        </div>
+      <section className="mx-auto max-w-2xl px-6 py-16 text-center">
+        <h2 className="font-serif text-3xl mb-5">Interested in a placement?</h2>
+        <p className="mb-6">Tell us which format you have in mind and when you’d like it to run.</p>
+        <a className="pill" href="/business#content">Contact the team ↗</a>
       </section>
     </main>
   );

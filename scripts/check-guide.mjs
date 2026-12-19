@@ -39,7 +39,8 @@ async function check(path) {
   )) {
     artwork.add(url);
   }
-  if (!/^\/(?:es(?:\/.*)?|spots(?:\/.*)?|lists(?:\/.*)?)?$/.test(path)) return;
+  if (!/^\/(?:business|es(?:\/.*)?|spots(?:\/.*)?|lists(?:\/.*)?)?$/.test(path))
+    return;
   if (!html.includes('class="guide shell')) return; // Separate template for Sanity contributions.
   assert.equal((html.match(/<h1\b/g) || []).length, 1, "H1 count");
   assert.match(
@@ -61,6 +62,21 @@ async function check(path) {
     new URL(path, live).href,
   );
   const es = path.startsWith("/es");
+  const business = es ? "/es/negocios" : "/business";
+  if (path === business) {
+    assert.ok(html.includes('action="/api/business"'));
+    for (const value of ["listing", "content", "news"]) {
+      assert.ok(
+        html.includes('value="' + value + '"'),
+        "Missing inquiry option",
+      );
+    }
+  } else {
+    assert.ok(
+      html.includes('href="' + business + '"'),
+      "Missing business link",
+    );
+  }
   const translations = [
     ...html.matchAll(/rel="alternate" hrefLang="(en|es-MX)" href="([^"]+)"/gi),
   ];
@@ -75,7 +91,13 @@ async function check(path) {
     ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
   ];
   assert.ok(scripts.length);
-  scripts.forEach(([, json]) => JSON.parse(json));
+  const types = scripts.map(([, json]) => JSON.parse(json)["@type"]);
+  if (/^\/(es\/guias|lists)\/[^/]+$/.test(path)) {
+    assert.ok(
+      types.includes("Article") && types.includes("ItemList"),
+      "Guide structured data",
+    );
+  }
   for (const [, href] of html.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g))
     links.add(new URL(href, live).pathname);
   if (/^\/(es\/lugares|spots)\/[^/]+\/[^/]+$/.test(path)) {
@@ -123,4 +145,14 @@ console.log({
   failures,
 });
 assert.equal(failures.length, 0);
-assert.ok(paired.size >= 158, "Expected all 79 bilingual pages");
+assert.ok(paired.size >= 290, "Expected at least 145 bilingual pages");
+
+assert.equal(paired.get("/business"), "/es/negocios");
+assert.ok(
+  [...paired.keys()].filter((path) => path.startsWith("/es/guias/")).length >=
+    40,
+);
+assert.ok(
+  [...paired.keys()].filter((path) => /^\/spots\/[^/]+\/[^/]+$/.test(path))
+    .length >= 95,
+);

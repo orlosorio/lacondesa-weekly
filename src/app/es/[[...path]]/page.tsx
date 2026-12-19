@@ -1,3 +1,4 @@
+import BusinessPage from "@/components/guide/business";
 import { notFound } from "next/navigation";
 import GuideHome from "@/components/guide/home";
 import Directory from "@/components/guide/directory";
@@ -7,6 +8,7 @@ import { paths } from "@/lib/guide/paths";
 import { areaKeys, allPlaces } from "@/lib/guide/places";
 import { guides } from "@/lib/guide/guides";
 import {
+  businessMeta,
   homeMeta,
   guideMeta,
   placeMeta,
@@ -24,6 +26,8 @@ async function resolvePage({ params }: Props) {
   const { path = [] } = await params;
   const [root, slug, id] = path;
   if (!root) return { meta: homeMeta("es"), content: <GuideHome lang="es" /> };
+  if (root === "negocios" && path.length === 1)
+    return { meta: businessMeta("es"), content: <BusinessPage lang="es" /> };
   if (root === "guias") {
     if (!slug)
       return { meta: listMeta("es"), content: <ListIndex lang="es" /> };

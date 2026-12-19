@@ -255,4 +255,229 @@ export const pairings: Record<PlaceId, ReturnType<typeof next>> = {
     "If the lake is your first stop, finish the afternoon among outdoor sculptures on the Reforma side of the park.",
     "Si empiezas en el lago, termina la tarde entre esculturas al aire libre del lado de Reforma.",
   ),
+  restRosetta: next(
+    "maia",
+    "Before your meal, cross Colima for an exhibition inside Casa Basalta.",
+    "Antes de sentarte a comer, cruza Colima para ver la exposición de Casa Basalta.",
+  ),
+  maximo: next(
+    "quent",
+    "Cross the median at the intersection for a coffee on the even-numbered side of the avenue.",
+    "Cruza el camellón por la esquina para tomar café en la acera de los pares.",
+  ),
+  meroma: next(
+    "modo",
+    "The museum is across the street. Its exhibitions make an easy pre-lunch stop.",
+    "El museo queda enfrente. Aprovecha la exposición antes de comer.",
+  ),
+  expendio: next(
+    "parnita",
+    "At the same street number you can choose your tacos individually on another visit.",
+    "En el mismo número hay otra opción para cuando prefieras elegir tus tacos a la carta.",
+  ),
+  quent: next(
+    "maximo",
+    "If you have a table booked at Máximo, the café is on the opposite side of the avenue.",
+    "Si reservaste en Máximo, el café queda del otro lado de la avenida.",
+  ),
+  buna: next(
+    "rio",
+    "Take the short walk to the square and find the bronze David among the trees.",
+    "Camina hasta la plaza y busca al David de bronce entre los árboles.",
+  ),
+  cardinal: next(
+    "omr",
+    "Keep to Córdoba and follow the numbers down to the gallery at 100.",
+    "Sigue por Córdoba en dirección a los números bajos hasta la galería del 100.",
+  ),
+  lalo: next(
+    "almanegra",
+    "If you like a second coffee after breakfast, cross to the coffee bar at 180.",
+    "Si te gusta alargar el desayuno con otro café, cruza a la barra del 180.",
+  ),
+  madre: next(
+    "cabrera",
+    "Stay on Orizaba for a bench beside the fountain in Plaza Luis Cabrera.",
+    "Sigue por Orizaba para encontrar una banca cerca de la fuente de la plaza Luis Cabrera.",
+  ),
+  limantour: next(
+    "lamm",
+    "Start earlier with a look at the house on the opposite side of the median.",
+    "Empieza la tarde con una visita a la casona del otro lado del camellón.",
+  ),
+  rayo: next(
+    "cibeles",
+    "Use the fountain as a meeting point before walking to Salamanca.",
+    "Antes de caminar a Salamanca, queden de verse en la fuente.",
+  ),
+  nadie: next(
+    "cardinal",
+    "Start on nearby Córdoba for coffee before the evening shifts to vinyl.",
+    "Empieza con un café en Córdoba antes de pasar a los vinilos.",
+  ),
+  bosques: next(
+    "rio",
+    "Head to the square to leaf through your find on a bench.",
+    "Estrena tu lectura en una banca de la plaza.",
+  ),
+  grados: next(
+    "rosetta",
+    "Cross to number 179 for bread on your way home.",
+    "Cruza al 179 para llevarte pan a casa.",
+  ),
+  carla: next(
+    "supra",
+    "Finish the afternoon with a view over the avenue from number 151.",
+    "Cierra la tarde con una vista de la avenida desde el 151.",
+  ),
+  delirio: next(
+    "modo",
+    "Walk towards number 145 to see how the museum looks at everyday objects.",
+    "Sigue al 145 para ver cómo aborda el museo los objetos de todos los días.",
+  ),
+  omr: next(
+    "cardinal",
+    "Compare notes over coffee further along Córdoba.",
+    "Comparen impresiones con un café en la misma calle.",
+  ),
+  arroniz: next(
+    "norden",
+    "Make a second stop on Monterrey to compare two curatorial programs.",
+    "Haz una segunda parada en Monterrey para comparar dos programas curatoriales.",
+  ),
+  maia: next(
+    "meroma",
+    "For lunch, the kitchens of Meroma are almost opposite the gallery.",
+    "Para comer, la cocina de Meroma queda casi enfrente de la galería.",
+  ),
+  norden: next(
+    "nima",
+    "Consider a base on Colima if you plan several days of gallery visits.",
+    "Si planeas varios días de galerías, considera hospedarte en Colima.",
+  ),
+  nima: next(
+    "grados",
+    "Follow Colima down to number 180 for Mexican design.",
+    "Camina por Colima hacia el 180 para ver diseño mexicano.",
+  ),
+  valise: next(
+    "cibeles",
+    "On your first walk, use Cibeles to get your bearings on the western side of Roma Norte.",
+    "En tu primer paseo, ubica la Cibeles para orientarte al poniente de la Roma Norte.",
+  ),
+  brick: next(
+    "lamm",
+    "Casa Lamm makes a good first stop for a walk along Álvaro Obregón.",
+    "Casa Lamm sirve de punto de partida para recorrer Álvaro Obregón.",
+  ),
+  goliana: next(
+    "lalo",
+    "Head out towards Zacatecas if you want breakfast in a livelier room.",
+    "Sal hacia Zacatecas si te apetece desayunar en un salón más animado.",
+  ),
+  condesadf: next(
+    "espana",
+    "Spend the gap between checkout and lunch beside the trees in Parque España.",
+    "Aprovecha el rato entre la salida del hotel y la comida bajo los árboles del Parque España.",
+  ),
+  fernando: next(
+    "baltra",
+    "For an evening on the same street, find the bar at 36D.",
+    "Para salir sin cambiar de calle, busca el bar del 36D.",
+  ),
+  decu: next(
+    "chiquitito",
+    "Walk over to Alfonso Reyes for your first coffee.",
+    "Acércate a Alfonso Reyes por el primer café del día.",
+  ),
+  andaz: next(
+    "banu",
+    "Walk along Aguascalientes to pick up Persian pastries at 206.",
+    "Sigue por Aguascalientes hasta el 206 para probar repostería persa.",
+  ),
+  foro: next(
+    "reloj",
+    "Look for another Art Deco landmark among the trees at the southern end of the park.",
+    "Busca otro detalle art déco entre los árboles del lado sur del parque.",
+  ),
+  reloj: next(
+    "estanque",
+    "Leave the geometric fountain behind and follow the paths towards the duck pond.",
+    "Deja atrás la fuente geométrica y sigue los caminos hacia el estanque de los patos.",
+  ),
+  estanque: next(
+    "foro",
+    "For a change of pace, trade the shade of the water for the open space by the stage.",
+    "Cambia la sombra de la orilla por el espacio abierto frente al escenario.",
+  ),
+  ardente: next(
+    "mexico",
+    "Meet at the park before heading to Laredo.",
+    "Cítense en el parque antes de pasar a Laredo.",
+  ),
+  madonna: next(
+    "chiquitito",
+    "Stay on Alfonso Reyes if there is time for a coffee before your booking.",
+    "Sigue por Alfonso Reyes si te da tiempo de un café antes de tu reserva.",
+  ),
+  bikini: next(
+    "amsterdam",
+    "Pick up the curve of Ámsterdam when you are ready to walk again.",
+    "Cuando vuelvan las ganas de caminar, retoma la curva de Ámsterdam.",
+  ),
+  orinoco: next(
+    "lamm",
+    "Across the median you can see how the old house sits back from the street.",
+    "Al otro lado del camellón se ve cómo la casona se separa de la calle.",
+  ),
+  carinito: next(
+    "cardinal",
+    "For coffee afterwards, make your way towards Córdoba.",
+    "Si se antoja un café después, camina hacia Córdoba.",
+  ),
+  parnita: next(
+    "expendio",
+    "Save this other address within number 84 for a longer meal built around corn.",
+    "Guarda el otro comedor del número 84 para una comida larga alrededor del maíz.",
+  ),
+  supra: next(
+    "carla",
+    "Visit the designer’s store earlier in the afternoon on the same avenue.",
+    "Pasa primero por la tienda de la diseñadora en la misma avenida.",
+  ),
+  balmori: next(
+    "almanegra",
+    "Start the afternoon with a coffee on the same street at number 180.",
+    "Empieza la tarde con un café en el 180 de la misma calle.",
+  ),
+  roof: next(
+    "cabrera",
+    "Start with a lap around the fountain before heading upstairs.",
+    "Antes de subir, da una vuelta alrededor de la fuente de la plaza.",
+  ),
+  shakespeare: next(
+    "lardo",
+    "A table on Agustín Melgar works well before the show if you allow time for the walk.",
+    "Una mesa en Agustín Melgar funciona antes de la obra si dejas tiempo para caminar.",
+  ),
+  bajo: next(
+    "shakespeare",
+    "If the concert is sold out, check the theatre listings on Zamora.",
+    "Si se agotaron los boletos del concierto, revisa la cartelera del teatro en Zamora.",
+  ),
+  nipa: next(
+    "fce",
+    "Round off a gift hunt with books from the former Bella Época cinema.",
+    "Completa la búsqueda de regalos con libros en el antiguo cine Bella Época.",
+  ),
+  roxy: next(
+    "espana",
+    "Make the walk to Parque España a second chapter of the outing.",
+    "Deja el paseo por el Parque España para después de la nieve.",
+  ),
+  lardo: next(
+    "espana",
+    "Walk to the park after breakfast and find the old ahuehuete by the pond.",
+    "Después de desayunar, camina al parque a buscar el ahuehuete cerca del estanque.",
+  ),
 };

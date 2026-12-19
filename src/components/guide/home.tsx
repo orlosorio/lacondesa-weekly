@@ -1,3 +1,4 @@
+import { Illustration } from "./illustration";
 import { DistrictSeal } from "./landmarks";
 import { artPath } from "@/lib/guide/art";
 import { Cover } from "./cover";
@@ -7,7 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import { EmailSignup } from "@/components/email-signup";
 import { JournalSelection } from "./journal";
 import { guidePath, listsPath, guides } from "@/lib/guide/guides";
-import { areaPath, origin } from "@/lib/guide/paths";
+import { businessPath, areaPath, origin } from "@/lib/guide/paths";
 import { areas, type Lang } from "@/lib/guide/places";
 import { Cards, Areas, Heading, JsonLd } from "./shared";
 
@@ -57,7 +58,7 @@ export default function GuideHome({ lang }: { lang: Lang }) {
       </Link>
     ),
   }));
-  const selection = ["coffee", "deco", "books"].map(
+  const selection = ["comedor", "estancia", "cruce"].map(
     (art) => guides.find((g) => g.art === art)!,
   );
   return (
@@ -118,6 +119,23 @@ export default function GuideHome({ lang }: { lang: Lang }) {
       </section>
       <Areas lang={lang} />
       <JournalSelection lang={lang} />
+      <aside className="band business-invite">
+        <Illustration art="negocios" priority={false} />
+        <div>
+          <p className="kicker">{es ? "Para negocios" : "For businesses"}</p>
+          <h2>
+            {es ? "¿Tienes un negocio en el barrio?" : "Run a local business?"}
+          </h2>
+          <p>
+            {es
+              ? "Solicita una ficha en el directorio, encarga contenido o comparte una noticia con la redacción."
+              : "Request a listing, commission content or share news with our editors."}
+          </p>
+        </div>
+        <Link className="pill" href={businessPath(lang)}>
+          {es ? "Escríbenos" : "Get in touch"} <ArrowUpRight size={17} />
+        </Link>
+      </aside>
       <section className="signup" id="newsletter">
         <div>
           <p className="kicker">La Condesa Weekly</p>

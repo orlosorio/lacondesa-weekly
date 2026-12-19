@@ -13,22 +13,39 @@ export default function PrivacyPage() {
         </h1>
         <div className="mt-10 prose-condesa">
           <p>
-            La Condesa Weekly (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;)
-            respects your privacy and is committed to protecting the personal
-            information you share with us through our website and newsletter.
+            La Condesa Weekly (&quot;we,&quot; &quot;us,&quot; or
+            &quot;our&quot;) respects your privacy and is committed to
+            protecting the personal information you share with us through our
+            website and newsletter.
           </p>
           <h2>Information We Collect</h2>
           <p>
             We collect your email address when you subscribe to our newsletter.
             We may also collect basic analytics data about how you interact with
-            our website and emails, including open rates and click-through rates.
+            our website and emails, including open rates and click-through
+            rates.
           </p>
           <h2>How We Use Your Information</h2>
           <p>
-            Your email address is used solely to send you our weekly newsletter
-            and occasional updates about La Condesa Weekly. We do not sell, rent,
-            or share your personal information with third parties for marketing
-            purposes.
+            Your newsletter email address is used to send you our weekly
+            newsletter and occasional updates about La Condesa Weekly. We do not
+            sell, rent, or share your personal information with third parties
+            for marketing purposes.
+          </p>
+          <h2>Business requests and contact</h2>
+          <p>
+            We use the contact details, business information and messages you
+            send to review your request and respond. Our team can access
+            inquiries in a private inbox in Sanity. Sending a request does not
+            sign you up for the newsletter. We may use business details you
+            submit for publication in our directory or editorial coverage.
+          </p>
+          <p lang="es">
+            Usamos tus datos de contacto, la información de tu negocio y tu
+            mensaje para revisar tu solicitud y responderte. El equipo accede a
+            las solicitudes en una bandeja privada en Sanity. Enviar una
+            solicitud no te suscribe al boletín. Podemos publicar los datos del
+            negocio que nos envíes para el directorio o la cobertura editorial.
           </p>
           <h2>Saved places and analytics</h2>
           <p>
@@ -43,8 +60,8 @@ export default function PrivacyPage() {
           </p>
           <h2>Contact</h2>
           <p>
-            If you have questions about this privacy policy, please contact us at
-            hello@lacondesa.mx.
+            If you have questions about this privacy policy, please use our{" "}
+            <a href="/contact">contact form</a>.
           </p>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { isEmailConfigured } from "@/lib/email";
 import type { Metadata } from "next";
 import { defaultMetadata } from "@/lib/metadata";
 
@@ -33,6 +35,7 @@ export default function SubmitOpeningLayout({
 }: {
   children: React.ReactNode;
 }) {
+  if (!isEmailConfigured()) redirect("/business#news");
   return children;
 }
 
