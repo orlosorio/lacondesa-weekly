@@ -637,7 +637,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   top: 24px;
 }
 .signup,
-.site-foot > .shell:first-child {
+.footer-links {
   display: grid;
   align-items: center;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -676,7 +676,24 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   --soft: #e6e3d5;
   --rule: #527067;
   --clay: #e99465;
-  padding-block: 48px 28px;
+  padding-bottom: 28px;
+}
+.footer-scene,
+.footer-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.footer-scene img {
+  aspect-ratio: 3 / 1;
+}
+@media (max-width: 640px) {
+  .footer-scene img {
+    aspect-ratio: 5 / 4;
+  }
+}
+.footer-links {
+  padding-top: 44px;
 }
 .site-foot .brand img {
   filter: brightness(0) invert(97%) sepia(21%) saturate(342%) hue-rotate(318deg)
@@ -1024,7 +1041,7 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .signup,
-  .site-foot > .shell:first-child {
+  .footer-links {
     grid-template-columns: 1fr;
     gap: 26px;
   }
@@ -1254,8 +1271,8 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   .area-grid small {
     font-size: 12px;
   }
-  .site-foot {
-    padding-block: 38px 30px;
+  .footer-links {
+    padding-top: 32px;
   }
   .site-foot nav {
     gap: 14px 20px;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brand } from "./home-navigation";
@@ -27,7 +28,32 @@ export function Footer() {
   ];
   return (
     <footer className="site-foot" lang={es ? "es" : "en"}>
-      <div className="shell">
+      <picture className="footer-scene">
+        <source
+          media="(max-width: 640px)"
+          srcSet="/images/pie/parque-800.webp 800w, /images/pie/parque-1300.webp 1300w"
+          sizes="100vw"
+          width={1300}
+          height={1040}
+        />
+        <source
+          srcSet="/images/pie/condesa-1368.webp 1368w, /images/pie/condesa-2172.webp 2172w"
+          sizes="100vw"
+        />
+        <Image
+          src="/images/pie/condesa-2172.webp"
+          width={2172}
+          height={724}
+          loading="lazy"
+          unoptimized
+          alt={
+            es
+              ? "Ilustración de la Condesa al atardecer con jacarandas, la fuente del reloj del Parque México y un café de esquina."
+              : "An illustration of Condesa in the late afternoon with jacarandas, the clock fountain in Parque México and a corner café."
+          }
+        />
+      </picture>
+      <div className="shell footer-links">
         <div>
           <Brand href={es ? "/es" : "/"} />
           <p>
