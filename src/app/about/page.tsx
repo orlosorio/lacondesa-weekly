@@ -1,3 +1,4 @@
+import { IllustratedHeading } from "@/components/guide/illustration";
 import Link from "next/link";
 import { EmailSignup } from "@/components/email-signup";
 import { contentPillars } from "@/lib/data";
@@ -23,14 +24,14 @@ export default function AboutPage() {
       <main className="pt-20 lg:pt-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
           {/* Header */}
-          <div className="mb-12">
+          <IllustratedHeading art="notes">
             <h1 className="font-serif text-3xl lg:text-4xl font-semibold text-foreground mb-4">
               About La Condesa Weekly
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
               A bilingual guide to places and walks around Condesa, Roma and Reforma, with a weekly newsletter in English.
             </p>
-          </div>
+          </IllustratedHeading>
 
           <section className="mb-16 max-w-2xl" aria-labelledby="about-team-heading">
             <p className="he-label mb-3">Behind the stories</p>
@@ -65,7 +66,7 @@ export default function AboutPage() {
               of what&apos;s happening in the neighborhood. Directory entries link to local institutions, businesses and published guides. Check the linked source for current hours, menus and bookings.
             </p>
             <p>
-              The covers of our neighborhood guides use AI-generated scenes to evoke daily life in Mexico City. They do not show the exact businesses listed.
+              We use AI to illustrate the guide. Photographs of local streets, parks and buildings inform the drawings. The people, dishes and interiors in these scenes are imagined.
             </p>
           </div>
 

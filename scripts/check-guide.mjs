@@ -28,14 +28,30 @@ assert.equal(urls.length, new Set(urls).size);
 assert.ok(urls.includes("/es") && urls.includes("/"));
 const paired = new Map();
 const links = new Set();
+const artwork = new Set();
 const titles = new Set();
 const queue = [...urls];
 const failures = [];
 async function check(path) {
   const html = await read(path);
+  for (const [, url] of html.matchAll(
+    /<(?:img|source|meta)\b[^>]*?(?:src(?:Set)?|content)="(?:https:\/\/lacondesa\.mx)?(\/images\/postales\/[a-z-]+\.webp)"/gi,
+  )) {
+    artwork.add(url);
+  }
   if (!/^\/(?:es(?:\/.*)?|spots(?:\/.*)?|lists(?:\/.*)?)?$/.test(path)) return;
   if (!html.includes('class="guide shell')) return; // Separate template for Sanity contributions.
   assert.equal((html.match(/<h1\b/g) || []).length, 1, "H1 count");
+  assert.match(
+    html,
+    /<img\b[^>]*src="\/images\/postales\//,
+    "Missing editorial illustration",
+  );
+  assert.match(
+    html,
+    /property="og:image" content="https:\/\/lacondesa\.mx\/images\/postales\//,
+    "Missing social cover",
+  );
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   assert(title && !titles.has(title), "Missing or duplicate title " + title);
   titles.add(title);
@@ -67,17 +83,32 @@ async function check(path) {
     assert.ok(html.includes(es ? "Fuente" : "Source"));
   }
 }
-async function worker() {
+async function worker(validate) {
   while (queue.length) {
     const path = queue.shift();
     try {
-      await check(path);
+      await validate(path);
     } catch (e) {
       failures.push([path, e.message]);
     }
   }
 }
-await Promise.all(Array.from({ length: 4 }, worker));
+await Promise.all(Array.from({ length: 4 }, () => worker(check)));
+queue.push(...artwork);
+async function checkArt(path) {
+  const response = await fetch(new URL(path, base), {
+    signal: AbortSignal.timeout(20000),
+  });
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("content-type")?.split(";")[0],
+    "image/webp",
+  );
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, "Incomplete WebP");
+}
+await Promise.all(Array.from({ length: 4 }, () => worker(checkArt)));
 for (const [path, other] of paired)
   if (paired.get(other) !== path)
     failures.push([path, "No reciprocal alternate: " + other]);
@@ -86,6 +117,7 @@ for (const path of links)
     failures.push([path, "Internal target missing from sitemap"]);
 console.log({
   urls: urls.length,
+  artwork: artwork.size,
   bilingual: paired.size,
   internalLinks: links.size,
   failures,

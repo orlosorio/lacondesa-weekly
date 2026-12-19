@@ -1,5 +1,6 @@
 "use client";
 
+import { IllustratedHeading } from "@/components/guide/illustration";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -76,15 +77,14 @@ export default function AdvertisePage() {
     <main className="pt-20 lg:pt-24">
       {/* Hero */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="max-w-3xl mx-auto text-center">
+        <IllustratedHeading art="condesa">
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-foreground leading-tight">
-            Reach La Condesa&apos;s Most Engaged Audience
+            Advertise in La Condesa
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Connect with thousands of locals who are actively looking for new
-            places to eat, drink, shop, and explore in the neighborhood.
+            Introduce your business to readers looking for a place to eat, a shop to visit or a weekend plan in the neighborhood.
           </p>
-        </div>
+        </IllustratedHeading>
       </section>
 
       {/* Stats */}

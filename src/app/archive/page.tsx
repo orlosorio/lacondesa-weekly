@@ -1,77 +1,53 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { JournalSelection } from "@/components/guide/journal";
+import { IllustratedHeading } from "@/components/guide/illustration";
+import { Crumbs } from "@/components/guide/shared";
 import { EmailSignup } from "@/components/email-signup";
 import { getArchiveIssues } from "@/sanity/fetch";
-import { Calendar } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Archive",
+  title: "Newsletter archive",
   description:
-    "Browse past issues of La Condesa Weekly. Every issue is packed with new openings, weekend picks, and hidden gems.",
+    "La Condesa Weekly, our Thursday newsletter, and recent stories from the neighborhood.",
 };
 
 export default async function ArchivePage() {
-  const { issues } = await getArchiveIssues();
-
+  const { issues, usingSanity } = await getArchiveIssues();
   return (
-    <>
-      <main className="pt-20 lg:pt-24">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-          <div className="mb-12">
-            <h1 className="font-serif text-3xl lg:text-4xl font-semibold text-foreground mb-4">
-              Newsletter Archive
-            </h1>
-            <p className="text-muted-foreground max-w-2xl">
-              Browse past issues of La Condesa Weekly. Every issue is packed with
-              new openings, weekend picks, and hidden gems.
-            </p>
-          </div>
+    <main lang="en" className="guide shell interior journal-index">
+      <Crumbs lang="en" items={[["Archive", "/archive"]]} />
+      <IllustratedHeading art="letter">
+        <h1>Newsletter archive</h1>
+        <p className="deck">
+          {usingSanity
+            ? "An index of past editions of La Condesa Weekly."
+            : "Past issues aren’t online yet. In the meantime, browse the latest stories from our journal."}
+        </p>
+      </IllustratedHeading>
 
-          <div className="space-y-0">
-            {issues.map((issue) => (
-              <Link
-                key={issue.slug}
-                href={`/archive/${issue.slug}`}
-                className="flex items-center justify-between py-5 border-b border-border group hover:bg-secondary/50 -mx-4 px-4 rounded-lg transition-colors"
-              >
-                <div className="flex-1 min-w-0">
-                  <h2 className="font-serif text-base lg:text-lg font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                    {issue.title}
-                  </h2>
-                  <div className="flex items-center gap-3 mt-1">
-                    <Badge
-                      variant="secondary"
-                      className="bg-primary/10 text-primary border-transparent text-xs"
-                    >
-                      Issue #{issue.number}
-                    </Badge>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Calendar className="h-3 w-3" />
-                      {issue.date}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </main>
+      {/* Sanity stores issue titles and dates, without a web edition or body. */}
+      {usingSanity && (
+        <ol className="mb-12">
+          {issues.map((issue) => (
+            <li key={issue.slug} className="border-b border-border py-5">
+              <p className="kicker">
+                No. {issue.number} · {issue.date}
+              </p>
+              <h2 className="mt-2">{issue.title}</h2>
+            </li>
+          ))}
+        </ol>
+      )}
 
-      {/* CTA */}
-      <section className="border-t border-border bg-secondary py-16 lg:py-24">
-        <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-serif text-2xl lg:text-3xl font-semibold text-foreground mb-4">
-            Don&apos;t Miss the Next Issue
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Get the best of La Condesa delivered to your inbox every Thursday.
-          </p>
-          <div className="max-w-[550px] mx-auto">
-            <EmailSignup variant="hero" ctaText="Subscribe - It's Free" />
-          </div>
+      <JournalSelection lang="en" />
+
+      <section className="signup">
+        <div>
+          <h2>La Condesa Weekly</h2>
+          <p>A free letter from the neighborhood every Thursday.</p>
         </div>
+        <EmailSignup variant="hero" ctaText="Subscribe" />
       </section>
-    </>
+    </main>
   );
 }

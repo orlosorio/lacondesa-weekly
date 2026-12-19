@@ -38,7 +38,7 @@ export function SpotCard({ restaurant }: Props) {
           />
         ) : (
           <Image
-            src="/images/hero-condesa.png"
+            src="/images/postales/share.webp"
             alt={imgAlt}
             fill
             className="object-cover opacity-40"

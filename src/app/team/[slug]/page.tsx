@@ -1,3 +1,4 @@
+import { getBlogPostImageUrl } from "@/lib/blog-images";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -324,7 +325,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
                 const image =
                   item.heroImage ?? item.image ??
                   (item as { heroImageUrl?: unknown }).heroImageUrl;
-                const cardImage =
+                const cardImage = item._type !== "listicle" ? getBlogPostImageUrl(item.slug, image, 600) :
                   image && typeof image === "object"
                     ? urlFor(image).width(600).height(400).quality(80).url()
                     : null;
@@ -339,6 +340,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
                       <div className="relative aspect-[4/3] bg-muted">
                         <Image
                           src={cardImage}
+                          unoptimized={cardImage.startsWith("/images/postales/")}
                           alt={item.title}
                           width={600}
                           height={400}

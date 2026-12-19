@@ -1,3 +1,4 @@
+import { IllustratedHeading } from "@/components/guide/illustration";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -36,14 +37,14 @@ export default async function TeamPage() {
   return (
     <main className="min-h-screen pt-20 lg:pt-24">
       <div className="max-w-5xl mx-auto px-6 py-14 lg:py-20">
-        <header className="max-w-2xl mb-16">
+        <IllustratedHeading art="cafeteria">
           <p className="he-label mb-4">Our team</p>
           <h1 className="mb-6">The people behind La Condesa.</h1>
           <p className="text-muted-foreground leading-relaxed">
             Writers, neighbors, and curious people with different perspectives on the same city.
             Meet the team behind our stories, interviews, and neighborhood guides.
           </p>
-        </header>
+        </IllustratedHeading>
 
         {members.length === 0 ? (
           <p className="text-muted-foreground">Meet our editorial team soon. <Link href="/contact" className="underline underline-offset-4">Get in touch ↗</Link></p>

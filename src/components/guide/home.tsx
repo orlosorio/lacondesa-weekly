@@ -1,19 +1,18 @@
 import { DistrictSeal } from "./landmarks";
+import { artPath } from "@/lib/guide/art";
 import { Cover } from "./cover";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { EmailSignup } from "@/components/email-signup";
-import { getArticles } from "@/sanity/fetch";
+import { JournalSelection } from "./journal";
 import { guidePath, listsPath, guides } from "@/lib/guide/guides";
-import { areaPath, artPath, origin } from "@/lib/guide/paths";
+import { areaPath, origin } from "@/lib/guide/paths";
 import { areas, type Lang } from "@/lib/guide/places";
 import { Cards, Areas, Heading, JsonLd } from "./shared";
 
-export default async function GuideHome({ lang }: { lang: Lang }) {
+export default function GuideHome({ lang }: { lang: Lang }) {
   const es = lang === "es";
-  const { sanityArticles } = await getArticles();
-  const posts = sanityArticles?.filter((post) => post.hasBody).slice(0, 4);
   const features = (
     [
       {
@@ -46,6 +45,7 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
     ...story,
     href: guidePath(guides.find((g) => g.art === art)!, lang),
     image: artPath(art),
+    mobile: artPath(art + "-mobile"),
     district: (
       <Link
         className="cover-seal"
@@ -117,24 +117,7 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
         </Link>
       </section>
       <Areas lang={lang} />
-      {posts?.length ? (
-        <section className="band" id="journal">
-          <Heading href="/blog" label={es ? "Ver revista" : "All stories"}>
-            {es ? "La revista en inglés" : "From the journal"}
-          </Heading>
-          <div className="journal" lang="en">
-            {posts.map((p) => (
-              <Link key={p.slug} href={"/blog/" + p.slug}>
-                <p className="kicker">
-                  {p.category} · {p.readTime}
-                </p>
-                <h3>{p.title}</h3>
-                <ArrowUpRight size={20} />
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <JournalSelection lang={lang} />
       <section className="signup" id="newsletter">
         <div>
           <p className="kicker">La Condesa Weekly</p>

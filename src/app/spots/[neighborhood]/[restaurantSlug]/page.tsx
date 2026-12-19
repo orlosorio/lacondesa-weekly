@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const cover =
     r.images.find((i) => i.isCover) ?? r.images[0];
   const ogImage =
-    cover?.url ?? "https://lacondesa.mx/images/hero-condesa.png";
+    cover?.url ?? "https://lacondesa.mx/images/postales/share.webp";
 
   const canonical = `https://lacondesa.mx/spots/${r.neighborhood.slug}/${r.slug}`;
   const ogTitle = r.seo?.ogTitle ?? `${r.name} - ${dir}`;

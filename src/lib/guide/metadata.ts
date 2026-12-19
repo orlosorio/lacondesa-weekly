@@ -1,40 +1,15 @@
 import type { Metadata } from "next";
 import { areas, categories, type Place, type Lang, type Area } from "./places";
 import { type Guide, guidePath, listsPath, directoryPath } from "./guides";
-import { areaPath, artPath, origin, translations } from "./paths";
+import { areaPath, origin, translations } from "./paths";
+import { areaArt, artPath, placeArt } from "./art";
 
-export const areaArt = {
-  condesa: "deco",
-  hipodromo: "park",
-  "roma-norte": "roma",
-  "roma-sur": "market",
-  reforma: "angel",
-  juarez: "juarez",
-};
-export function placeArt(p: Place) {
-  const art = {
-    cafes: "coffee",
-    food: "patio",
-    bakery: "bread",
-    bars: "bar",
-    parks: "plaza",
-    art: "museum",
-    landmarks: "deco",
-    books: "books",
-    tacos: "tacos",
-    services: "barber",
-    shops: "market",
-  };
-  return ["art", "landmarks", "parks"].includes(p.category)
-    ? areaArt[p.area]
-    : art[p.category];
-}
 function meta(
   lang: Lang,
   path: string,
   title: string,
   description: string,
-  art = "condesa",
+  art = "share",
 ): Metadata {
   const en = lang === "en" ? path : translations[path];
   const es = lang === "es" ? path : translations[path];
@@ -88,14 +63,14 @@ export function listMeta(l: Lang) {
         listsPath(l),
         "Guías de la Condesa, Roma y Reforma",
         "Dónde comer y qué visitar en CDMX. Elige una ruta a pie, una taquería o un museo en la Condesa, Roma, Juárez y Chapultepec.",
-        "roma",
+        "notes",
       )
     : meta(
         l,
         listsPath(l),
         "Mexico City guides to Condesa, Roma & Reforma",
         "Where to eat, drink and walk in Mexico City. Browse guides to tacos, cafés, parks and museums in Condesa, Roma, Juárez and Chapultepec.",
-        "roma",
+        "notes",
       );
 }
 export function directoryMeta(l: Lang, a?: Area) {
@@ -115,14 +90,14 @@ export function directoryMeta(l: Lang, a?: Area) {
         directoryPath(l),
         "Directorio de lugares en la Condesa y la Roma",
         "Busca lugares en la Condesa, Roma, Juárez, Hipódromo y Reforma por categoría, calle o nombre. Consulta direcciones, fuentes y mapas.",
-        "park",
+        "popo",
       )
     : meta(
         l,
         directoryPath(l),
         "Mexico City local directory",
         "Find cafés, museums, bookstores, parks, restaurants and bars by street, neighborhood or name, with directions and sources for every listing.",
-        "park",
+        "popo",
       );
 }
 export function guideMeta(g: Guide, l: Lang) {
@@ -137,6 +112,6 @@ export function placeMeta(p: Place, l: Lang) {
       areas[p.area].name +
       (l === "es" ? ", CDMX" : ", Mexico City"),
     categories[p.category][l] + " · " + p.address + ". " + p.note[l],
-    placeArt(p),
+    placeArt(p).art,
   );
 }

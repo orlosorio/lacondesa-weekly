@@ -1,8 +1,7 @@
+import { IllustratedHeading } from "@/components/guide/illustration";
 import type { Metadata } from "next";
 import { getArticles } from "@/sanity/fetch";
-import { urlFor } from "@/sanity/image";
 import { getBlogPostImageUrl } from "@/lib/blog-images";
-import { Landmark } from "@/components/guide/landmarks";
 import { Crumbs } from "@/components/guide/shared";
 import { BlogPageContent } from "@/components/blog-page-content";
 
@@ -28,25 +27,13 @@ export default async function BlogPage() {
   const displayArticles = (usingSanity ? (sanityArticles ?? []) : articles).map(
     (a) => {
       const slug = a.slug as string;
-      const rawImage = (a as { image?: unknown }).image;
-      const hasSanityImage =
-        usingSanity && rawImage != null && typeof rawImage === "object";
-      const imageUrl = hasSanityImage
-        ? urlFor((a as { image: unknown }).image)
-            .width(800)
-            .quality(80)
-            .url()
-        : "image" in a && typeof (a as { image?: string }).image === "string"
-          ? (a as { image: string }).image
-          : getBlogPostImageUrl(slug, 800);
-
       return {
         slug,
         title: a.title,
         excerpt: a.excerpt,
         category: a.category,
         date: usingSanity ? formatDate(a.date) : a.date,
-        image: imageUrl,
+        image: getBlogPostImageUrl(slug, a.image, 800),
       };
     },
   );
@@ -54,16 +41,13 @@ export default async function BlogPage() {
   return (
     <main className="guide shell interior journal-index" lang="en">
       <Crumbs lang="en" items={[["Journal", "/blog"]]} />
-      <header className="district-heading">
-        <div>
-          <h1>The journal</h1>
-          <p className="deck">
-            People, places and restaurant reviews from the streets around Parque
-            México and beyond.
-          </p>
-        </div>
-        <Landmark area="condesa" />
-      </header>
+      <IllustratedHeading art="news">
+        <h1>The journal</h1>
+        <p className="deck">
+          People, places and restaurant reviews from the streets around Parque
+          México and beyond.
+        </p>
+      </IllustratedHeading>
       <BlogPageContent articles={displayArticles} />
     </main>
   );

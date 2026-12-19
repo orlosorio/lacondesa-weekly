@@ -9,6 +9,7 @@ import type { Lang } from "@/lib/guide/places";
 type Story = {
   href: string;
   image: string;
+  mobile: string;
   category: string;
   district: ReactNode;
   title: string;
@@ -51,14 +52,17 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
     >
       {stories.map((s, i) => (
         <div className="cover-frame" key={s.href} aria-hidden={i !== current}>
-          <Image
-            src={s.image}
-            alt=""
-            fill
-            priority={i === 0}
-            unoptimized
-            fetchPriority={i === 0 ? "high" : "low"}
-          />
+          <picture>
+            <source media="(max-width: 600px)" srcSet={s.mobile} />
+            <Image
+              src={s.image}
+              alt=""
+              fill
+              loading={i === 0 ? "eager" : "lazy"}
+              unoptimized
+              fetchPriority={i === 0 ? "high" : "low"}
+            />
+          </picture>
         </div>
       ))}
       <div className="cover-layout shell">

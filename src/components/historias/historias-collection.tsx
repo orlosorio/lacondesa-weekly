@@ -1,5 +1,6 @@
 "use client";
 
+import { IllustratedHeading } from "@/components/guide/illustration";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import { historiaPortraitUrl } from "@/lib/historias-data";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { id: "all" | HistoriaCategory; label: string }[] = [
-  { id: "all", label: "All" },
+  { id: "all", label: "Todos" },
   { id: "residentes", label: "Residentes" },
   { id: "negocios", label: "Negocios" },
   { id: "artistas", label: "Artistas" },
@@ -25,24 +26,15 @@ export function HistoriasCollection({ profiles }: { profiles: HistoriaProfile[] 
 
   return (
     <>
-      {/* Hero ~50vh */}
-      <section className="relative min-h-[50vh] flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full py-16 lg:py-20">
-        <h1 className="font-serif text-[clamp(2.5rem,8vw,4.75rem)] font-semibold leading-[1.05] tracking-tight text-[#25231f] max-w-4xl">
-          Historias de
-          <br />
-          La Condesa
-        </h1>
-        <p className="font-historias-body mt-6 max-w-xl text-lg sm:text-xl italic text-[#676057] leading-relaxed">
-          The people who give this neighborhood its soul.
-        </p>
-        <div
-          className="mt-10 h-px w-24 bg-[#a33a2b]/80"
-          aria-hidden
-        />
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full py-12 lg:py-16">
+        <IllustratedHeading art="flowers">
+          <h1>Historias de La Condesa</h1>
+          <p className="mt-5 text-lg text-muted-foreground">Conversaciones con quienes viven, trabajan y crean en la colonia.</p>
+        </IllustratedHeading>
       </section>
 
       {/* Filters */}
-      <section className="sticky top-16 lg:top-20 z-30 bg-[#fefcf8]/95 backdrop-blur-sm border-b border-[#25231f]/8 py-4 px-4 sm:px-6 lg:px-8">
+      <section className="sticky top-16 lg:top-20 z-30 bg-background/95 backdrop-blur-sm border-b border-[#25231f]/8 py-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-wrap gap-2 sm:gap-3" role="tablist" aria-label="Filtrar por categoría">
           {FILTERS.map((f) => {
             const isActive = active === f.id;

@@ -54,7 +54,7 @@ export function buildProfileMetaDescription(r: Restaurant): string {
 }
 
 const FALLBACK_LISTING_IMAGE =
-  "https://lacondesa.mx/images/hero-condesa.png";
+  "https://lacondesa.mx/images/postales/share.webp";
 
 /** Single JSON-LD graph: Restaurant + Review nodes (SSR). */
 export function buildRestaurantPageJsonLd(

@@ -7,7 +7,6 @@ import {
   getArticleSlugs,
   getArticles,
 } from "@/sanity/fetch";
-import { urlFor } from "@/sanity/image";
 import { articles as fallbackArticles } from "@/lib/data";
 import { getBlogPostImageUrl } from "@/lib/blog-images";
 import type { Metadata } from "next";
@@ -28,16 +27,21 @@ export async function generateMetadata({
   const { article, sanityArticle, usingSanity } = await getArticleBySlug(slug);
   const source = usingSanity ? sanityArticle : article;
   if (!source) return {};
+  const images = [
+    new URL(getBlogPostImageUrl(slug, source.image), "https://lacondesa.mx").href,
+  ];
 
   return {
-    alternates: { canonical: "https://lacondesa.mx/blog/"+slug },
+    alternates: { canonical: "https://lacondesa.mx/blog/" + slug },
     title: source.title,
     description: source.excerpt,
     openGraph: {
       title: source.title,
       description: source.excerpt,
       type: "article",
+      images,
     },
+    twitter: { card: "summary_large_image", images },
   };
 }
 
@@ -85,12 +89,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
     notFound();
   }
 
-  const hasSanityImage = Boolean(usingSanity && sanityArticle?.image);
-  const imageSrc = hasSanityImage
-    ? urlFor(sanityArticle!.image).width(1200).quality(80).url()
-    : article?.image
-      ? (article.image as string)
-      : getBlogPostImageUrl(source.slug, 1200);
+  const imageSrc = getBlogPostImageUrl(source.slug, source.image);
 
   /** Related stories exclude "New Openings" (separate carousel) for now. */
   const EXCLUDE_RELATED_CATEGORY = "New Openings";
@@ -112,9 +111,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             title: a.title,
             category: a.category,
             date: a.date,
-            imageSrc: a.image
-              ? urlFor(a.image).width(600).quality(80).url()
-              : getBlogPostImageUrl(a.slug, 600),
+            imageSrc: getBlogPostImageUrl(a.slug, a.image, 600),
           }))
       : fallbackArticles
           .filter(
@@ -129,7 +126,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             title: a.title,
             category: a.category,
             date: a.date,
-            imageSrc: getBlogPostImageUrl(a.slug, 600),
+            imageSrc: getBlogPostImageUrl(a.slug, a.image, 600),
           }));
 
   const author = (source as typeof sanityArticle | typeof article & {
@@ -196,6 +193,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <div className="relative aspect-[16/9] mb-12 overflow-hidden">
             <Image
               src={imageSrc}
+              unoptimized={imageSrc.startsWith("/images/postales/")}
               alt={source.title}
               fill
               className="object-cover object-center"
@@ -231,6 +229,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <Image
                       src={a.imageSrc}
+                      unoptimized={a.imageSrc.startsWith("/images/postales/")}
                       alt={a.title}
                       fill
                       className="object-cover object-center group-hover:scale-105 transition-transform duration-300"

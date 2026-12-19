@@ -1,6 +1,6 @@
 /* Public pages share Style 01. Sanity Studio keeps its own interface. */
 body:has(.he-header) #home-content:not(:has(.guide)) {
-  font-family: var(--font-plex-sans), sans-serif;
+  font-family: var(--text);
   line-height: 1.8;
 }
 body:has(.he-header) #home-content:not(:has(.guide)) :is(h1, h2, h3) {
@@ -27,6 +27,25 @@ body:has(.he-header) #home-content:not(:has(.guide)) :is(input:not([type="checkb
 }
 body:has(.he-header) :is(a, button, input, textarea, select, summary):focus-visible { outline: 2px solid #315a70; outline-offset: 4px; }
 body:has(.he-header) #home-content:not(:has(.guide)) blockquote { border-color: var(--primary); }
+#home-content:not(:has(.guide)) .district-heading:not(:last-child) {
+  margin-bottom: clamp(32px, 4vw, 56px);
+  padding-bottom: clamp(28px, 3vw, 44px);
+  border-bottom: 1px solid var(--rule);
+}
+body:has(.he-header) .stories-editorial {
+  --stories-paper: var(--paper);
+  --stories-ink: var(--ink);
+  --stories-muted: var(--soft);
+  --stories-accent: var(--clay);
+  --stories-next-bg: var(--ink);
+}
+body:has(.he-header) .historias-editorial {
+  --historias-paper: var(--paper);
+  --historias-ink: var(--ink);
+  --historias-muted: var(--soft);
+  --historias-accent: var(--clay);
+  --historias-next-bg: var(--ink);
+}
 /* Consistent portrait collections, without ornamental lines or card panels. */
 body:has(.he-header) .stories-collection-hero { min-height: auto; max-width: 68rem; padding-top: 4rem; padding-bottom: 3rem; }
 body:has(.he-header) .stories-grid { max-width: 68rem; }

@@ -62,6 +62,7 @@ export function BlogPageContent({ articles }: BlogPageContentProps) {
             <div className="relative aspect-[16/10] overflow-hidden">
               <Image
                 src={article.image}
+                unoptimized={article.image.startsWith("/images/postales/")}
                 alt=""
                 fill
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-300"

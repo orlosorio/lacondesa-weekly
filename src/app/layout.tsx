@@ -39,7 +39,7 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const FALLBACK_OG_IMAGE = "https://lacondesa.mx/images/editorial/condesa.webp";
+const FALLBACK_OG_IMAGE = "https://lacondesa.mx/images/postales/share.webp";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();

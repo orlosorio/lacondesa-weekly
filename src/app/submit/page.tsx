@@ -1,5 +1,6 @@
 "use client";
 
+import { IllustratedHeading } from "@/components/guide/illustration";
 import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -164,8 +165,8 @@ export default function SubmitOpeningPage() {
 
   return (
     <main className="pt-20 lg:pt-24 min-h-screen bg-background">
-      <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <header className="mb-12">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <IllustratedHeading art="flowers">
           <h1 className="font-serif text-3xl lg:text-4xl font-semibold text-foreground tracking-tight mb-4">
             Open something new in La Condesa?
           </h1>
@@ -173,7 +174,7 @@ export default function SubmitOpeningPage() {
             We review every submission personally. If it&apos;s a fit for La
             Condesa, we&apos;ll reach out.
           </p>
-        </header>
+        </IllustratedHeading>
 
         {errorMessage && (
           <div className="mb-8 p-4 border border-destructive/50 bg-destructive/5 text-destructive text-sm">
@@ -181,7 +182,7 @@ export default function SubmitOpeningPage() {
           </div>
         )}
 
-        <div className="space-y-10">
+        <div className="max-w-xl mx-auto space-y-10">
           <section>
             <h2 className="font-serif text-lg font-semibold text-foreground mb-6">
               About the place

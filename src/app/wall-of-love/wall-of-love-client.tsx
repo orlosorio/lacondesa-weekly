@@ -1,5 +1,6 @@
 "use client";
 
+import { IllustratedHeading } from "@/components/guide/illustration";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronUp, Crown, Loader2, Sparkles } from "lucide-react";
@@ -418,32 +419,34 @@ export function WallOfLoveClient() {
       </Dialog>
 
       <section className="wall-of-love-hero wall-cork-texture border-b border-border/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 text-center">
-          <p className="text-sm font-medium tracking-wide text-primary uppercase mb-3">
-            Community pick
-          </p>
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground tracking-tight text-balance">
-            Wall of Love
-          </h1>
-          <p className="mt-4 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            La Condesa&apos;s favorite restaurants, ranked by the neighborhood.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-              {monthLabel(month)}
-            </span>
-            <Button
-              type="button"
-              size="lg"
-              className="font-medium"
-              onClick={() => {
-                setFormOpen(true);
-                setSubmitOk(false);
-              }}
-            >
-              Submit a Restaurant
-            </Button>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+          <IllustratedHeading art="breakfast">
+            <p className="text-sm font-medium tracking-wide text-primary uppercase mb-3">
+              Community pick
+            </p>
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground tracking-tight text-balance">
+              Wall of Love
+            </h1>
+            <p className="mt-4 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              La Condesa&apos;s favorite restaurants, ranked by the neighborhood.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+                {monthLabel(month)}
+              </span>
+              <Button
+                type="button"
+                size="lg"
+                className="font-medium"
+                onClick={() => {
+                  setFormOpen(true);
+                  setSubmitOk(false);
+                }}
+              >
+                Submit a Restaurant
+              </Button>
+            </div>
+          </IllustratedHeading>
         </div>
       </section>
 

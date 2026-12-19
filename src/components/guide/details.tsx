@@ -1,7 +1,8 @@
 import { Fan, Landmark } from "./landmarks";
 import { pairings } from "@/lib/guide/pairings";
 import type { PlaceId } from "@/lib/guide/places";
-import Image from "next/image";
+import { Illustration } from "./illustration";
+import { placeArt } from "@/lib/guide/art";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Footprints } from "lucide-react";
 import {
@@ -20,11 +21,19 @@ import {
   themes,
   type Guide,
 } from "@/lib/guide/guides";
-import { origin, areaPath, artPath, mapUrl, mapQuery } from "@/lib/guide/paths";
+import { origin, areaPath, mapUrl, mapQuery } from "@/lib/guide/paths";
 import { Cards, Crumbs, Heading, IndexData, JsonLd } from "./shared";
 import { Save } from "./catalog";
 
-function NextReads({ items, lang }: { items: Guide[]; lang: Lang }) {
+function NextReads({
+  items,
+  lang,
+  leadArt,
+}: {
+  items: Guide[];
+  lang: Lang;
+  leadArt: string;
+}) {
   return (
     <section className="band">
       <Heading
@@ -33,7 +42,7 @@ function NextReads({ items, lang }: { items: Guide[]; lang: Lang }) {
       >
         {lang === "es" ? "Sigue explorando" : "Keep exploring"}
       </Heading>
-      <Cards items={items} lang={lang} />
+      <Cards items={items} lang={lang} leadArt={leadArt} />
     </section>
   );
 }
@@ -55,6 +64,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
   const es = lang === "es";
   const key = (Object.keys(places) as PlaceId[]).find((k) => places[k] === p)!;
   const pairing = pairings[key];
+  const { art, subject } = placeArt(p);
   const other = places[pairing.id];
   const score = (g: Guide) =>
     Number(g.ids.includes(key)) * 8 +
@@ -114,8 +124,23 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           </div>
           <Source p={p} lang={lang} />
         </div>
-        <aside>
-          <Landmark area={p.area} />
+        <figure className="place-art">
+          <Illustration art={art} className="detail-art" />
+          <figcaption>
+            {subject === "vignette"
+              ? es
+                ? "Escena de barrio"
+                : "Neighborhood vignette"
+              : (es ? "Postal de " : "Postcard from ") +
+                (subject === "landmark" ? p.name : areas[p.area].name)}
+            <span aria-hidden> · </span>
+            {es ? "Ilustración de La Condesa" : "Illustration by La Condesa"}
+          </figcaption>
+        </figure>
+      </div>
+      <aside className="pairing">
+        <Landmark area={p.area} />
+        <div>
           <p className="kicker">{es ? "Combínalo con" : "Pair it with"}</p>
           <h2>
             <Link href={placePath(other, lang)}>
@@ -123,12 +148,12 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
             </Link>
           </h2>
           <p>{pairing.note[lang]}</p>
-          <Link className="under" href={areaPath(p.area, lang)}>
-            {es ? "Explora" : "Explore"} {areas[p.area].name} ↗
-          </Link>
-        </aside>
-      </div>
-      <NextReads items={related.slice(0, 4)} lang={lang} />
+        </div>
+        <Link className="under" href={areaPath(p.area, lang)}>
+          {es ? "Explora" : "Explore"} {areas[p.area].name} ↗
+        </Link>
+      </aside>
+      <NextReads items={related.slice(0, 4)} lang={lang} leadArt={art} />
     </main>
   );
 }
@@ -189,15 +214,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
               </a>
             )}
           </div>
-          <Image
-            priority
-            unoptimized
-            className={"detail-art cover-" + g.art}
-            src={artPath(g.art)}
-            alt=""
-            width={500}
-            height={333}
-          />
+          <Illustration className="detail-art" art={g.art} />
         </header>
         <div className="read">
           <p className="tip">{g.tip[lang]}</p>
@@ -232,7 +249,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           </ol>
         </div>
       </article>
-      <NextReads items={related} lang={lang} />
+      <NextReads items={related} lang={lang} leadArt={g.art} />
     </main>
   );
 }

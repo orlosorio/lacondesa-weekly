@@ -277,7 +277,7 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
 }
 .under svg,
 .address svg,
-.split aside svg {
+.pairing h2 svg {
   flex: none;
   stroke-width: 1.5;
 }
@@ -342,10 +342,10 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
     linear-gradient(
       90deg,
       rgba(12, 12, 8, 0.42),
-      rgba(12, 12, 8, 0.17) 37%,
+      rgba(12, 12, 8, 0.25) 37%,
       transparent 69%
     ),
-    linear-gradient(0deg, rgba(12, 10, 7, 0.45), transparent 47%);
+    linear-gradient(0deg, rgba(12, 10, 7, 0.56), transparent 47%);
 }
 .cover-seal {
   position: absolute;
@@ -379,6 +379,7 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
 }
 .feature-link {
   display: block;
+  text-shadow: 0 1px 6px rgb(10 20 10 / 32%);
 }
 .feature-link .kicker {
   color: inherit;
@@ -481,7 +482,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   background: var(--secondary);
 }
 .selection .cover {
-  aspect-ratio: 1.26;
+  aspect-ratio: 1.5;
 }
 .guide-card img,
 .detail-art {
@@ -489,9 +490,14 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   height: 100%;
   object-fit: cover;
 }
-:is(.cover-walk, .cover-patio, .cover-bar),
-:is(.cover-walk, .cover-patio, .cover-bar) img {
+.cover-walk {
   object-position: 72% center;
+}
+.cover-patio {
+  object-position: 79% center;
+}
+.cover-bar {
+  object-position: 88% center;
 }
 .guide-card img {
   transition: transform 0.6s;
@@ -546,7 +552,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 .journal a:hover h3,
 .area-grid a:hover span,
 .places a:hover strong,
-.split aside a:hover,
+.pairing a:hover,
 .read h2 a:hover {
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -559,7 +565,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   column-gap: 5%;
 }
 .journal a,
-.split aside h2 a {
+.pairing h2 a {
   display: flex;
   gap: 16px;
   align-items: center;
@@ -572,7 +578,8 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   border-block: 1px solid var(--rule);
-  padding-block: 32px;
+  padding-block: 24px;
+  gap: clamp(12px, 1.25vw, 22px);
 }
 .area-grid a {
   display: flex;
@@ -582,8 +589,16 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   text-align: center;
   padding-block: 8px;
 }
-.area-grid a + a {
-  border-left: 1px solid var(--rule);
+.area-grid .area-art {
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  transition: transform 0.35s;
+}
+.area-grid a:hover .area-art {
+  transform: translateY(-4px);
 }
 .area-grid a span {
   font: 400 clamp(20px, 1.72vw, 29px)/1.25 var(--display);
@@ -599,29 +614,22 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   max-width: 100%;
   color: var(--ink);
 }
-.area-grid .landmark {
-  width: 70%;
-  max-width: 160px;
-  margin-bottom: 9px;
-  transition: transform 0.35s;
-}
-.area-grid a:hover .landmark {
-  transform: translateY(-4px);
-}
 .district-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4%;
+  gap: 6%;
 }
-.district-heading .landmark {
-  width: clamp(160px, 17vw, 265px);
+.district-art {
+  width: 36%;
+  max-width: 460px;
+  height: auto;
   flex: none;
-  margin-right: 4%;
+  aspect-ratio: 1.75;
+  object-fit: cover;
 }
-.split aside .landmark {
-  margin-bottom: 22px;
-  width: 142px;
+.district-art:is(.cover-roma, .cover-angel, .cover-park, .cover-popo) {
+  object-position: center 12%;
 }
 .journal a {
   position: relative;
@@ -642,6 +650,14 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   align-items: center;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5%;
+}
+.signup.letter {
+  border: 0;
+  padding-top: 0;
+}
+.signup.letter a {
+  display: inline-flex;
+  font-size: 15px;
 }
 .signup h2 {
   margin: 10px 0 14px;
@@ -736,6 +752,10 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   padding-bottom: 42px;
   margin-bottom: 40px;
   border-bottom: 1px solid var(--rule);
+}
+.journal-index .district-heading + .band {
+  border-top: none;
+  padding-top: 0;
 }
 .journal-index .journal-articles {
   padding-bottom: 44px;
@@ -907,24 +927,36 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   margin-top: 18px;
   color: var(--soft);
 }
-.split aside {
-  padding: 28px 0 28px 12%;
-  border-left: 1px solid var(--rule);
+.place-art figcaption {
+  color: var(--soft);
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.5;
+  text-align: right;
 }
-.split aside h2 {
+.pairing {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(92px, 10%) 1fr auto;
+  gap: 4%;
+  padding-block: 32px;
+  border-top: 1px solid var(--rule);
+}
+.pairing h2 {
   font-size: 30px;
-  margin: 12px 0 18px;
+  margin: 8px 0;
 }
-.split aside p:not(.kicker) {
+.pairing h2 a {
+  width: fit-content;
+}
+.pairing p:not(.kicker) {
   font-size: 17px;
-  line-height: 1.65;
-}
-.split aside .under {
-  margin-top: 24px;
+  line-height: 1.6;
+  max-width: 65ch;
 }
 .detail-art {
   height: auto;
-  aspect-ratio: 1.3;
+  aspect-ratio: 1.5;
   max-height: 530px;
 }
 .read {
@@ -963,11 +995,8 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   }
   .area-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px 0;
+    gap: 22px;
     padding-block: 22px;
-  }
-  .area-grid a:nth-child(4) {
-    border-left: none;
   }
   .mast {
     min-height: 78px;
@@ -1055,6 +1084,9 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   .signup form {
     max-width: 550px;
   }
+  .signup.letter .detail-art {
+    max-width: 640px;
+  }
   .outing > a {
     gap: 5%;
     grid-template-columns: 1fr 1fr;
@@ -1088,6 +1120,14 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
     grid-column: 1/3;
   }
 }
+@media (max-width: 600px) {
+  .cover-frame:first-child img {
+    object-position: 36% center;
+  }
+  .cover-story .cover-frame:nth-child(2) img {
+    object-position: 4% center;
+  }
+}
 @media (max-width: 740px) {
   .mast {
     min-height: 72px;
@@ -1109,42 +1149,22 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
     top: 22px;
   }
   .district-heading {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 14px 8px;
-  }
-  .district-heading > div {
-    display: contents;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
   }
   .guide .district-heading h1 {
-    margin: 0;
-    align-self: center;
+    margin: 0 0 12px;
   }
-  .district-heading .landmark {
-    grid-column: 2;
-    grid-row: 1;
-    width: clamp(82px, 24vw, 130px);
-    margin: 0;
-  }
-  .district-heading .deck {
-    grid-column: 1/-1;
-  }
-  .split aside .landmark {
-    width: 112px;
-    margin-bottom: 16px;
+  .district-art {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 2.35;
+    max-height: 245px;
   }
   .area-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 0;
-  }
-  .area-grid .landmark {
-    max-width: 118px;
-  }
-  .area-grid a:nth-child(odd) {
-    border-left: none;
-  }
-  .area-grid a:nth-child(4) {
-    border-left: 1px solid var(--rule);
+    gap: 14px;
   }
   .area-grid a span {
     font-size: 21px;
@@ -1164,10 +1184,13 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
     height: clamp(460px, 65svh, 570px);
   }
   .cover-frame img {
-    object-position: 65% center;
-  }
-  .cover-frame:first-child img {
     object-position: 56% center;
+  }
+  .cover-frame:nth-child(2) img {
+    object-position: 63% center;
+  }
+  .cover-frame:nth-child(3) img {
+    object-position: 83% center;
   }
   .cover-story::after {
     background: linear-gradient(
@@ -1320,10 +1343,16 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   .read .save {
     margin-right: -10px;
   }
-  .split aside {
-    padding: 28px 0 0;
-    border-left: none;
-    border-top: 1px solid var(--rule);
+  .pairing {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-block: 26px;
+  }
+  .pairing .landmark {
+    display: none;
+  }
+  .place-art figcaption {
+    text-align: left;
   }
   .split .address {
     font-size: 15px;

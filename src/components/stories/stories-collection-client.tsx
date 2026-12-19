@@ -1,5 +1,6 @@
 "use client";
 
+import { IllustratedHeading } from "@/components/guide/illustration";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useMemo } from "react";
@@ -36,10 +37,12 @@ export function StoriesCollectionClient({
 
   if (historias.length === 0) {
     return (
-      <main className="mx-auto max-w-3xl px-6 pb-24 pt-36">
-        <h1 className="font-serif text-4xl">People of La Condesa</h1>
-        <p className="mt-6 text-muted-foreground">Our first conversations are on the way. In the meantime, explore the latest stories from the neighborhood.</p>
-        <Link href="/blog" className="mt-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Read the journal ↗</Link>
+      <main className="mx-auto max-w-5xl px-6 pb-24 pt-16">
+        <IllustratedHeading art="flowers">
+          <h1 className="font-serif text-4xl">People of La Condesa</h1>
+          <p className="mt-6 text-muted-foreground">Our first conversations are on the way. In the meantime, explore the latest stories from the neighborhood.</p>
+          <Link href="/blog" className="mt-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Read the journal ↗</Link>
+        </IllustratedHeading>
       </main>
     );
   }
@@ -47,13 +50,14 @@ export function StoriesCollectionClient({
   return (
     <>
       <section className="stories-collection-hero" aria-labelledby="stories-hero-heading">
-        <h1 id="stories-hero-heading" className="stories-collection-hero__title stories-display">
-          People of La Condesa
-        </h1>
-        <p className="stories-collection-hero__subtitle">
-          The people who give this neighborhood its soul.
-        </p>
-        <div className="stories-collection-hero__rule" aria-hidden />
+        <IllustratedHeading art="flowers">
+          <h1 id="stories-hero-heading" className="stories-collection-hero__title stories-display">
+            People of La Condesa
+          </h1>
+          <p className="stories-collection-hero__subtitle">
+            The people who give this neighborhood its soul.
+          </p>
+        </IllustratedHeading>
       </section>
 
       <section className="stories-filters" aria-label="Filter by category">

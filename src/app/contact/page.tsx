@@ -1,5 +1,6 @@
 "use client";
 
+import { IllustratedHeading } from "@/components/guide/illustration";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -94,7 +95,7 @@ export default function ContactPage() {
   return (
     <main className="pt-20 lg:pt-24 min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <header className="mb-12">
+        <IllustratedHeading art="doors">
           <h1 className="font-serif text-3xl lg:text-4xl font-semibold text-foreground tracking-tight mb-4">
             Get in touch
           </h1>
@@ -102,7 +103,7 @@ export default function ContactPage() {
             Readers, advertisers, collaborators — all welcome. We read and
             respond to every message.
           </p>
-        </header>
+        </IllustratedHeading>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           <div>

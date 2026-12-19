@@ -1,5 +1,6 @@
-import { Fan, Landmark } from "./landmarks";
-import Image from "next/image";
+import { Fan } from "./landmarks";
+import { areaArt } from "@/lib/guide/art";
+import { Illustration } from "./illustration";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { type Lang, areas, areaKeys, allPlaces } from "@/lib/guide/places";
@@ -10,7 +11,7 @@ import {
   guidePath,
   themes,
 } from "@/lib/guide/guides";
-import { areaPath, artPath, origin } from "@/lib/guide/paths";
+import { areaPath, origin } from "@/lib/guide/paths";
 
 export function JsonLd({ value }: { value: Record<string, unknown> }) {
   return (
@@ -85,10 +86,12 @@ export function Cards({
   items,
   lang,
   summaries = false,
+  leadArt,
 }: {
   items: Guide[];
   lang: Lang;
   summaries?: boolean;
+  leadArt?: string;
 }) {
   return (
     <div className="guide-grid">
@@ -99,13 +102,11 @@ export function Cards({
           key={g.slug.en}
           prefetch={false}
         >
-          <div className={"cover cover-" + g.art}>
-            <Image
-              unoptimized
-              src={artPath(g.art)}
-              alt=""
-              width={500}
-              height={333}
+          <div className="cover">
+            <Illustration
+              className="card-art"
+              art={g.art === leadArt ? "notes" : g.art}
+              priority={false}
             />
           </div>
           <p className="kicker">
@@ -155,7 +156,11 @@ export function Areas({ lang }: { lang: Lang }) {
       <div className="area-grid">
         {areaKeys.map((key) => (
           <Link key={key} href={areaPath(key, lang)}>
-            <Landmark area={key} />
+            <Illustration
+              className="area-art"
+              art={key === "roma-sur" ? "tacos" : areaArt[key]}
+              priority={false}
+            />
             <span>{areas[key].name}</span>
             <small>
               {allPlaces.filter((p) => p.area === key).length}{" "}

@@ -1,4 +1,5 @@
-import { Landmark } from "./landmarks";
+import { areaArt } from "@/lib/guide/art";
+import { IllustratedHeading } from "@/components/guide/illustration";
 import {
   places,
   allPlaces,
@@ -39,6 +40,7 @@ export default async function Directory({
 }) {
   const es = lang === "es";
   const title = es ? "Directorio" : "Directory";
+  const leadArt = area ? areaArt[area] : "popo";
   const subset = allPlaces.filter((p) => !area || p.area === area);
   const rows: Row[] = subset.map((p) => ({
     name: p.name,
@@ -101,25 +103,22 @@ export default async function Directory({
             : [[title, directoryPath(lang)]]
         }
       />
-      <header className="district-heading">
-        <div>
-          <h1>
-            {area
-              ? areas[area].name
-              : es
-                ? "Directorio local"
-                : "Local directory"}
-          </h1>
-          <p className="deck">
-            {area
-              ? areas[area].intro[lang]
-              : es
-                ? "Explora por colonia, busca una dirección o guarda lugares para tu próxima salida."
-                : "Explore by neighborhood, look up an address or save places for your next outing."}
-          </p>
-        </div>
-        <Landmark area={area ?? "hipodromo"} />
-      </header>
+      <IllustratedHeading art={leadArt}>
+        <h1>
+          {area
+            ? areas[area].name
+            : es
+              ? "Directorio local"
+              : "Local directory"}
+        </h1>
+        <p className="deck">
+          {area
+            ? areas[area].intro[lang]
+            : es
+              ? "Explora por colonia, busca una dirección o guarda lugares para tu próxima salida."
+              : "Explore by neighborhood, look up an address or save places for your next outing."}
+        </p>
+      </IllustratedHeading>
       <IndexData items={rows} />
       <Catalog
         lang={lang}
@@ -134,7 +133,7 @@ export default async function Directory({
       {related.length > 0 && (
         <section className="band">
           <Heading>{es ? "Guías de la zona" : "Guides to the area"}</Heading>
-          <Cards items={related} lang={lang} />
+          <Cards items={related} lang={lang} leadArt={leadArt} />
         </section>
       )}
       <Areas lang={lang} />
