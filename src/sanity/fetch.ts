@@ -420,57 +420,25 @@ export interface SanityListicleCard {
 }
 
 export async function getListicleBySlug(slug: string): Promise<SanityListicle | null> {
-  if (!isSanityConfigured()) {
-    const { getPlaceholderListicleBySlug } = await import("@/lib/placeholders");
-    return getPlaceholderListicleBySlug(slug);
-  }
+  if (!isSanityConfigured()) return null;
   try {
-    const doc = await client.fetch<SanityListicle | null>(listicleBySlugQuery, { slug }, { next: { revalidate: 60 } });
-    if (doc) return doc;
-    const { getPlaceholderListicleBySlug } = await import("@/lib/placeholders");
-    return getPlaceholderListicleBySlug(slug);
-  } catch {
-    const { getPlaceholderListicleBySlug } = await import("@/lib/placeholders");
-    return getPlaceholderListicleBySlug(slug);
-  }
+    return await client.fetch<SanityListicle | null>(listicleBySlugQuery, { slug }, { next: { revalidate: 60 } });
+  } catch { return null; }
 }
 
 export async function getListicleSlugs(): Promise<string[]> {
-  if (!isSanityConfigured()) {
-    const { placeholderListicleSlugs } = await import("@/lib/placeholders");
-    return placeholderListicleSlugs;
-  }
+  if (!isSanityConfigured()) return [];
   try {
     const slugs = await client.fetch<{ slug: string }[]>(listicleSlugsQuery, {}, { next: { revalidate: 60 } });
-    const list = Array.isArray(slugs) ? slugs.map((s) => s.slug) : [];
-    if (list.length === 0) {
-      const { placeholderListicleSlugs } = await import("@/lib/placeholders");
-      return placeholderListicleSlugs;
-    }
-    return list;
-  } catch {
-    const { placeholderListicleSlugs } = await import("@/lib/placeholders");
-    return placeholderListicleSlugs;
-  }
+    return (slugs ?? []).map((s) => s.slug);
+  } catch { return []; }
 }
 
 export async function getListicles(): Promise<SanityListicleCard[]> {
-  if (!isSanityConfigured()) {
-    const { placeholderListicles } = await import("@/lib/placeholders");
-    return placeholderListicles;
-  }
+  if (!isSanityConfigured()) return [];
   try {
-    const list = await client.fetch<SanityListicleCard[]>(listiclesQuery, {}, { next: { revalidate: 60 } });
-    const result = Array.isArray(list) ? list : [];
-    if (result.length === 0) {
-      const { placeholderListicles } = await import("@/lib/placeholders");
-      return placeholderListicles;
-    }
-    return result;
-  } catch {
-    const { placeholderListicles } = await import("@/lib/placeholders");
-    return placeholderListicles;
-  }
+    return await client.fetch<SanityListicleCard[]>(listiclesQuery, {}, { next: { revalidate: 60 } }) ?? [];
+  } catch { return []; }
 }
 
 export async function getSiteSettings(): Promise<SanitySettings | null> {

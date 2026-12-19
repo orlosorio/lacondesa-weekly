@@ -28,9 +28,7 @@ export default function AboutPage() {
               About La Condesa Weekly
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              A free weekly newsletter for people who want to make the most of
-              living in (or visiting) one of Mexico City&apos;s most vibrant
-              neighborhoods.
+              A bilingual guide to places and walks around Condesa, Roma and Reforma, with a weekly newsletter in English.
             </p>
           </div>
 
@@ -64,14 +62,7 @@ export default function AboutPage() {
             </p>
             <p>
               Every Thursday, we send out a carefully curated email with the best
-              of what&apos;s happening in the neighborhood. We personally visit
-              every spot we recommend, and we only write about places we&apos;d
-              actually tell a friend about.
-            </p>
-            <p>
-              No paid placements. No sponsored content. Just honest
-              recommendations from people who live here and want to share what
-              they love about this neighborhood.
+              of what&apos;s happening in the neighborhood. Directory entries link to local institutions, businesses and published guides. Check the linked source for current hours, menus and bookings.
             </p>
           </div>
 

@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
   }
 
   revalidatePath("/");
+  revalidatePath("/es");
   for (const collection of ["blog", "stories", "lists"]) {
     revalidatePath(`/${collection}`);
     if (slug) revalidatePath(`/${collection}/${slug}`);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, Check, Share2 } from "lucide-react";
 
 interface EmailSignupProps {
+  lang?: "es" | "en";
   variant?: "default" | "hero" | "inline" | "compact" | "popup";
   ctaText?: string;
   showSocialProof?: boolean;
@@ -12,12 +13,14 @@ interface EmailSignupProps {
 }
 
 export function EmailSignup({
+  lang = "en",
   variant = "default",
   ctaText = "Subscribe - It's Free",
   showSocialProof = false,
   socialProofText = "Join 2,000+ Condesa insiders",
   className = "",
 }: EmailSignupProps) {
+  const es = lang === "es";
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -58,14 +61,14 @@ export function EmailSignup({
             <Check className="h-6 w-6 text-primary" />
           </div>
           <p className="text-lg font-medium text-foreground">
-            You&apos;re in! Check your inbox.
+            {es?"¡Listo! Revisa tu correo.":"You’re in! Check your inbox."}
           </p>
           <p className="text-sm text-muted-foreground">
-            Your first issue arrives this Thursday.
+            {es?"El primer número llega este jueves.":"Your first issue arrives this Thursday."}
           </p>
           <div className="mt-2 flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              Share with a neighbor:
+              {es?"Compartir":"Share with a neighbor"}
             </span>
             <button
               onClick={() => {
@@ -95,10 +98,10 @@ export function EmailSignup({
         >
           <input
             type="email"
-            aria-label="Email address"
+            aria-label={es?"Correo electrónico":"Email address"}
             autoComplete="email"
             required
-            placeholder="Enter your email"
+            placeholder={es?"Tu correo electrónico":"Enter your email"}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -119,7 +122,7 @@ export function EmailSignup({
           </button>
         </form>
         {status === "error" && (
-          <p className="mt-3 text-base text-red-600">{errorMsg}</p>
+          <p className="mt-3 text-base text-red-600">{es?"Revisa tu correo o intenta de nuevo más tarde.":errorMsg}</p>
         )}
       </div>
     );
@@ -134,10 +137,10 @@ export function EmailSignup({
         >
           <input
             type="email"
-            aria-label="Email address"
+            aria-label={es?"Correo electrónico":"Email address"}
             autoComplete="email"
             required
-            placeholder="Enter your email"
+            placeholder={es?"Tu correo electrónico":"Enter your email"}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -158,7 +161,7 @@ export function EmailSignup({
           </button>
         </form>
         {status === "error" && (
-          <p className="mt-2 text-sm text-red-600">{errorMsg}</p>
+          <p className="mt-2 text-sm text-red-600">{es?"Revisa tu correo o intenta de nuevo más tarde.":errorMsg}</p>
         )}
         {showSocialProof && (
           <p className="text-sm text-muted-foreground mt-3">
@@ -177,10 +180,10 @@ export function EmailSignup({
       >
         <input
           type="email"
-            aria-label="Email address"
+            aria-label={es?"Correo electrónico":"Email address"}
             autoComplete="email"
             required
-          placeholder="Enter your email"
+          placeholder={es?"Tu correo electrónico":"Enter your email"}
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -219,10 +222,10 @@ export function EmailSignup({
         >
           <input
             type="email"
-            aria-label="Email address"
+            aria-label={es?"Correo electrónico":"Email address"}
             autoComplete="email"
             required
-            placeholder="Enter your email"
+            placeholder={es?"Tu correo electrónico":"Enter your email"}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -243,7 +246,7 @@ export function EmailSignup({
           </button>
         </form>
         {status === "error" && (
-          <p className="mt-2 text-sm text-red-600">{errorMsg}</p>
+          <p className="mt-2 text-sm text-red-600">{es?"Revisa tu correo o intenta de nuevo más tarde.":errorMsg}</p>
         )}
       </div>
     </div>

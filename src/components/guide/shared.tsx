@@ -1,0 +1,156 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { type Lang, areas, areaKeys, allPlaces } from "@/lib/guide/places";
+import {
+  basePath,
+  directoryPath,
+  type Guide,
+  guidePath,
+  themes,
+} from "@/lib/guide/guides";
+import { areaPath, artPath, origin } from "@/lib/guide/paths";
+
+export function JsonLd({ value }: { value: Record<string, unknown> }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify({
+          "@context": "https://schema.org",
+          ...value,
+        }).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
+}
+export function Crumbs({
+  lang,
+  items,
+}: {
+  lang: Lang;
+  items: [string, string][];
+}) {
+  const list = [["La Condesa", basePath(lang) || "/"], ...items];
+  return (
+    <nav aria-label={lang === "es" ? "Ruta" : "Breadcrumbs"} className="crumbs">
+      <JsonLd
+        value={{
+          "@type": "BreadcrumbList",
+          itemListElement: list.map(([name, href], i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name,
+            item: origin + href,
+          })),
+        }}
+      />
+      {list.map(([name, href], i) =>
+        i === list.length - 1 ? (
+          <span key={href} aria-current="page">
+            {name}
+          </span>
+        ) : (
+          <Link key={href} href={href}>
+            {name}
+            <ChevronRight size={13} />
+          </Link>
+        ),
+      )}
+    </nav>
+  );
+}
+export function IndexData({
+  items,
+}: {
+  items: { name: string; href: string }[];
+}) {
+  return (
+    <JsonLd
+      value={{
+        "@type": "ItemList",
+        numberOfItems: items.length,
+        itemListElement: items.map(({ name, href }, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name,
+          url: origin + href,
+        })),
+      }}
+    />
+  );
+}
+export function Cards({ items, lang }: { items: Guide[]; lang: Lang }) {
+  return (
+    <div className="guide-grid">
+      {items.map((g) => (
+        <Link
+          className="guide-card"
+          href={guidePath(g, lang)}
+          key={g.slug.en}
+          prefetch={false}
+        >
+          <div className="cover">
+            <Image
+              unoptimized
+              src={artPath(g.art)}
+              alt=""
+              width={500}
+              height={333}
+            />
+          </div>
+          <p className="kicker">
+            {themes[g.theme][lang]}
+            <span /> {g.ids.length} {lang === "es" ? "lugares" : "places"}
+          </p>
+          <h3>{g.title[lang]}</h3>
+        </Link>
+      ))}
+    </div>
+  );
+}
+export function Heading({
+  children,
+  href,
+  label,
+}: {
+  children: React.ReactNode;
+  href?: string;
+  label?: string;
+}) {
+  return (
+    <div className="section-heading">
+      <h2>{children}</h2>
+      {href && (
+        <Link className="under" href={href}>
+          {label} <ArrowRight size={17} />
+        </Link>
+      )}
+    </div>
+  );
+}
+export function Areas({ lang }: { lang: Lang }) {
+  const es = lang === "es";
+  return (
+    <section className="band" id="barrios">
+      <Heading
+        href={directoryPath(lang)}
+        label={es ? "Ver directorio" : "All places"}
+      >
+        {es ? "Explora por zona" : "By neighborhood"}
+      </Heading>
+      <div className="area-grid">
+        {areaKeys.map((key) => (
+          <Link key={key} href={areaPath(key, lang)}>
+            <span>{areas[key].name}</span>
+            <small>
+              {allPlaces.filter((p) => p.area === key).length}{" "}
+              {es ? "lugares" : "places"}
+            </small>
+            <ArrowRight size={20} />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

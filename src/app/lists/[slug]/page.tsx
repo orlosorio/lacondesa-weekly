@@ -1,3 +1,6 @@
+import { GuidePage } from "@/components/guide/details";
+import { guides } from "@/lib/guide/guides";
+import { guideMeta } from "@/lib/guide/metadata";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +20,7 @@ interface PageProps {
 
 export async function generateStaticParams() {
   const slugs = await getListicleSlugs();
-  return slugs.map((slug) => ({ slug }));
+  return [...new Set([...slugs,...guides.map(g=>g.slug.en)])].map((slug) => ({ slug }));
 }
 
 function buildDescription(listicle: SanityListicle): string | undefined {
@@ -35,6 +38,8 @@ function buildDescription(listicle: SanityListicle): string | undefined {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const guide=guides.find(g=>g.slug.en===slug);
+  if(guide)return guideMeta(guide,"en");
   const listicle = await getListicleBySlug(slug);
   if (!listicle) return defaultMetadata;
 
@@ -114,6 +119,8 @@ function EntryDescription({
 
 export default async function ListiclePage({ params }: PageProps) {
   const { slug } = await params;
+  const guide=guides.find(g=>g.slug.en===slug);
+  if(guide)return <GuidePage g={guide} lang="en"/>;
   const listicle = await getListicleBySlug(slug);
   if (!listicle) notFound();
 

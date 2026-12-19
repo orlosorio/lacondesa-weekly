@@ -30,11 +30,11 @@ export default function PrivacyPage() {
             or share your personal information with third parties for marketing
             purposes.
           </p>
-          <h2>Cookies</h2>
+          <h2>Saved places and analytics</h2>
           <p>
-            We use cookies to improve your experience on our site and to
-            understand how visitors interact with our content. You can opt out of
-            non-essential cookies through the cookie banner on our site.
+            Bookmarks and your analytics preference are saved in your browser on
+            this device. Remove a bookmark by selecting it again. You can turn
+            visitor analytics on or off in the footer.
           </p>
           <h2>Unsubscribe</h2>
           <p>

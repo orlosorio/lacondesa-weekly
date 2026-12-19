@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { Libre_Caslon_Text, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
+import {
+  Libre_Caslon_Text,
+  IBM_Plex_Sans,
+  IBM_Plex_Mono,
+} from "next/font/google";
+import { translations } from "@/lib/guide/paths";
 import { getSiteSettings } from "@/sanity/fetch";
 import { urlFor } from "@/sanity/image";
 import "./globals.css";
@@ -8,18 +12,34 @@ import "./home-editorial.css";
 import "./public-editorial.css";
 import { Navigation } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { CookieBanner } from "@/components/cookie-banner";
 
-const DEFAULT_TITLE = "La Condesa Weekly | Your Guide to the Best of La Condesa";
+const DEFAULT_TITLE =
+  "La Condesa Weekly | Your Guide to the Best of La Condesa";
 const DEFAULT_TEMPLATE = "%s | La Condesa Weekly";
 const DEFAULT_DESCRIPTION =
-  "A free weekly newsletter covering the best of La Condesa, Mexico City. New openings, weekend picks, hidden gems, and everything worth doing in the neighborhood.";
+  "A bilingual neighborhood directory with guides to restaurants, cafés, parks, walks and museums in Condesa, Roma and Reforma, Mexico City.";
 
-const caslon = Libre_Caslon_Text({ variable: "--font-caslon", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], display: "swap" });
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: "400", display: "swap" });
+const caslon = Libre_Caslon_Text({
+  variable: "--font-caslon",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
 
-const FALLBACK_OG_IMAGE = "https://lacondesa.mx/images/hero-condesa.png";
+const FALLBACK_OG_IMAGE = "https://lacondesa.mx/images/guide/condesa.webp";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -28,16 +48,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = settings?.metaDescription?.trim() || DEFAULT_DESCRIPTION;
   const ogTitle = settings?.ogTitle?.trim() || title;
   const ogDescription = settings?.ogDescription?.trim() || description;
-  const twitterCard = (settings?.twitterCard as "summary" | "summary_large_image") || "summary_large_image";
+  const twitterCard =
+    (settings?.twitterCard as "summary" | "summary_large_image") ||
+    "summary_large_image";
 
   const ogImageUrl =
     settings?.ogImage && typeof settings.ogImage === "object"
       ? urlFor(settings.ogImage).width(1200).height(630).url()
       : FALLBACK_OG_IMAGE;
-  const faviconUrl =
-    settings?.favicon && typeof settings.favicon === "object"
-      ? urlFor(settings.favicon).width(64).height(64).url()
-      : undefined;
 
   return {
     metadataBase: new URL("https://lacondesa.mx"),
@@ -60,7 +78,9 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: title.split("|")[0]?.trim() || "La Condesa Weekly",
       title: ogTitle,
       description: ogDescription,
-      ...(ogImageUrl && { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }),
+      ...(ogImageUrl && {
+        images: [{ url: ogImageUrl, width: 1200, height: 630 }],
+      }),
     },
     twitter: {
       card: twitterCard,
@@ -69,7 +89,6 @@ export async function generateMetadata(): Promise<Metadata> {
       ...(ogImageUrl && { images: [ogImageUrl] }),
     },
     robots: { index: true, follow: true },
-    ...(faviconUrl && { icons: { icon: faviconUrl } }),
   };
 }
 
@@ -83,11 +102,11 @@ export default function RootLayout({
       <body
         className={`${caslon.variable} ${plexSans.variable} ${plexMono.variable} font-sans antialiased`}
       >
-        <Navigation />
-        <div id="home-content" tabIndex={-1}>{children}</div>
+        <Navigation translations={translations} />
+        <div id="home-content" tabIndex={-1}>
+          {children}
+        </div>
         <Footer />
-        <CookieBanner />
-        <Analytics />
       </body>
     </html>
   );

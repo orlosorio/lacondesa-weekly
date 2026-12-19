@@ -1,3 +1,6 @@
+import { PlacePage } from "@/components/guide/details";
+import { allPlaces } from "@/lib/guide/places";
+import { placeMeta } from "@/lib/guide/metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSiteSettings } from "@/sanity/fetch";
@@ -28,10 +31,10 @@ type PageProps = {
 
 export async function generateStaticParams() {
   const restaurants = await getAllRestaurants();
-  return restaurants.map((r) => ({
+  return [...allPlaces.map(p=>({neighborhood:p.area,restaurantSlug:p.slug})), ...restaurants.filter(r=>!allPlaces.some(p=>p.area===r.neighborhood.slug&&p.slug===r.slug)).map((r) => ({
     neighborhood: r.neighborhood.slug,
     restaurantSlug: r.slug,
-  }));
+  }))];
 }
 
 function directoryName(siteTitle: string | undefined): string {
@@ -42,6 +45,8 @@ function directoryName(siteTitle: string | undefined): string {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { neighborhood, restaurantSlug } = await params;
+  const p=allPlaces.find(p=>p.area===neighborhood&&p.slug===restaurantSlug);
+  if(p)return placeMeta(p,"en");
   const r = await getRestaurantBySlugs(neighborhood, restaurantSlug);
   if (!r) return defaultMetadata;
 
@@ -87,6 +92,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function RestaurantProfilePage({ params }: PageProps) {
   const { neighborhood, restaurantSlug } = await params;
+  const p=allPlaces.find(p=>p.area===neighborhood&&p.slug===restaurantSlug);
+  if(p)return <PlacePage p={p} lang="en"/>;
   const restaurant = await getRestaurantBySlugs(neighborhood, restaurantSlug);
   if (!restaurant) notFound();
 

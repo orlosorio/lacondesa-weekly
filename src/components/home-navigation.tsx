@@ -1,36 +1,104 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { useRef } from "react";
+import { Bookmark, Menu, X } from "lucide-react";
 
-const links = [
-  { href: "/blog", label: "Journal" },
-  { href: "/stories", label: "People" },
-  { href: "/lists", label: "Lists" },
-  { href: "/about", label: "About" },
-];
+export function Brand({ href }: { href: string }) {
+  return (
+    <Link href={href} className="brand">
+      <span aria-hidden="true" className="flower" />
+      La Condesa
+    </Link>
+  );
+}
 
-export function HomeNavigation({ pathname = "/" }: { pathname?: string }) {
-  const home = pathname === "/";
-  const navigationLinks = links.map((link) => (
+export function HomeNavigation({
+  pathname,
+  translations,
+}: {
+  pathname: string;
+  translations: Record<string, string>;
+}) {
+  const es = pathname === "/es" || pathname.startsWith("/es/");
+  const home = es ? "/es" : "/";
+  const menu = useRef<HTMLDetailsElement>(null);
+  const directory = es ? "/es/lugares" : "/spots";
+  const links = [
+    [directory, es ? "Directorio" : "Directory"],
+    [home + "#barrios", es ? "Colonias" : "Neighborhoods"],
+    [es ? "/es/guias" : "/lists", es ? "Guías" : "Guides"],
+    ["/blog", es ? "Revista" : "Journal"],
+    ["/about", es ? "Nosotros" : "About"],
+  ];
+  const navigation = links.map(([href, label]) => (
     <Link
-      key={link.href}
-      href={link.href}
-      aria-current={pathname === link.href || pathname.startsWith(`${link.href}/`) ? "page" : undefined}
+      key={href}
+      href={href}
+      aria-current={
+        pathname === href || pathname.startsWith(href + "/")
+          ? "page"
+          : undefined
+      }
     >
-      {link.label}
+      {label}
     </Link>
   ));
-
+  const other = translations[pathname] ?? (es ? "/" : "/es");
   return (
-    <header className={`he-header${home ? "" : " he-header-interior"}`}>
-      <a href="#home-content" className="he-skip-link">Skip to content</a>
-      <div className="he-header-inner">
-        <Link href="/" className="he-nav-brand" aria-label="La Condesa Weekly home">La Condesa<span>.</span></Link>
-        <nav className="he-desktop-nav" aria-label="Main navigation">{navigationLinks}</nav>
-        <Link className="he-subscribe-link" href={home ? "/#newsletter" : "/subscribe"}>Newsletter <ArrowUpRight size={15} aria-hidden="true" /></Link>
-        <details className="he-mobile-menu">
-          <summary>Menu <span aria-hidden="true">+</span></summary>
-          <nav aria-label="Mobile navigation">{navigationLinks}<Link href="/contact">Contact</Link></nav>
-        </details>
+    <header lang={es ? "es" : "en"} className="he-header">
+      <a href="#home-content" className="he-skip-link">
+        {es ? "Saltar al contenido" : "Skip to content"}
+      </a>
+      <div className="shell mast">
+        <Brand href={home} />
+        <nav className="desktop-nav" aria-label={es ? "Principal" : "Main"}>
+          {navigation}
+        </nav>
+        <div className="utilities">
+          <Link
+            className="language"
+            href={other}
+            hrefLang={es ? "en" : "es"}
+            aria-label={es ? "Read in English" : "Leer en español"}
+          >
+            {es ? "EN" : "ES"}
+          </Link>
+          <a
+            href={directory + "?saved=1"}
+            className="saved"
+            aria-label={es ? "Lugares guardados" : "Saved places"}
+          >
+            <Bookmark size={20} />
+          </a>
+          <Link className="pill news-link" href={home + "#newsletter"}>
+            {es ? "Boletín" : "Newsletter"}
+          </Link>
+          <details
+            ref={menu}
+            className="mobile-menu"
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && menu.current) {
+                menu.current.open = false;
+                menu.current.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary aria-label={es ? "Menú" : "Menu"}>
+              <Menu />
+              <X />
+            </summary>
+            <nav
+              aria-label={es ? "Navegación móvil" : "Mobile"}
+              onClick={() => {
+                if (menu.current) menu.current.open = false;
+              }}
+            >
+              {navigation}
+              <Link href={home + "#newsletter"}>
+                {es ? "Boletín" : "Newsletter"}
+              </Link>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
   );

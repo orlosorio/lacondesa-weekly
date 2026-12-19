@@ -30,6 +30,7 @@ export async function generateMetadata({
   if (!source) return {};
 
   return {
+    alternates: { canonical: "https://lacondesa.mx/blog/"+slug },
     title: source.title,
     description: source.excerpt,
     openGraph: {

@@ -4,7 +4,6 @@ import {
   restaurantBySlugsQuery,
 } from "@/sanity/queries";
 import type { Restaurant } from "@/types/restaurant";
-import { RESTAURANTS } from "@/lib/restaurants-data";
 import { slugifyCategory } from "@/lib/restaurant-slug";
 import {
   mapSanityRestaurant,
@@ -20,12 +19,9 @@ function mapList(raw: SanityRestaurantDoc[]): Restaurant[] {
   return raw.map(mapSanityRestaurant).filter((r): r is Restaurant => r != null);
 }
 
-/**
- * All published restaurants: from Sanity when configured and at least one
- * published document exists; otherwise fallback demo data in `RESTAURANTS`.
- */
+/** Only list published CMS profiles. The guide supplies its own verified directory. */
 export async function getAllRestaurants(): Promise<Restaurant[]> {
-  if (!isSanityConfigured()) return RESTAURANTS;
+  if (!isSanityConfigured()) return [];
 
   try {
     const raw = await client.fetch<SanityRestaurantDoc[]>(
@@ -33,11 +29,9 @@ export async function getAllRestaurants(): Promise<Restaurant[]> {
       {},
       { next: { revalidate: 120 } }
     );
-    const list = mapList(raw ?? []);
-    if (list.length === 0) return RESTAURANTS;
-    return list;
+    return mapList(raw ?? []);
   } catch {
-    return RESTAURANTS;
+    return [];
   }
 }
 
@@ -60,13 +54,11 @@ export async function getRestaurantBySlugs(
         if (mapped) return mapped;
       }
     } catch {
-      /* use fallback */
+      /* Unavailable CMS record */
     }
   }
 
-  return RESTAURANTS.find(
-    (r) => r.neighborhood.slug === n && r.slug === s
-  );
+  return undefined;
 }
 
 export async function getRestaurantsByNeighborhood(

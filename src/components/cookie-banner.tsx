@@ -1,53 +1,50 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useSyncExternalStore } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
-export function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+const subscribe = (notify: () => void) => {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+};
+const readChoice = () => {
+  try {
+    return localStorage.getItem("cookie-consent") !== "declined";
+  } catch {
+    return false;
+  }
+};
 
-  useEffect(() => {
-    const consent = localStorage.getItem("cookie-consent");
-    if (!consent) {
-      const timer = setTimeout(() => setVisible(true), 2000);
-      return () => clearTimeout(timer);
+export function CookieBanner({ es }: { es: boolean }) {
+  // Wait for the browser preference before mounting the existing cookieless counter.
+  const enabled = useSyncExternalStore(subscribe, readChoice, () => undefined);
+  const [failed, setFailed] = useState(false);
+  function toggle() {
+    try {
+      localStorage.setItem("cookie-consent", enabled ? "declined" : "accepted");
+      // A fresh document also unloads an already injected analytics script.
+      window.location.reload();
+    } catch {
+      setFailed(true);
     }
-  }, []);
-
-  const handleAccept = () => {
-    localStorage.setItem("cookie-consent", "accepted");
-    setVisible(false);
-  };
-
-  const handleDecline = () => {
-    localStorage.setItem("cookie-consent", "declined");
-    setVisible(false);
-  };
-
-  if (!visible) return null;
-
+  }
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md animate-fade-in-up sm:left-6 sm:right-auto">
-      <div className="rounded-xl border border-border bg-card p-4 shadow-lg">
-        <p className="text-sm text-foreground">
-          We use cookies to improve your experience on our site.
-        </p>
-        <div className="mt-3 flex gap-2">
-          <Button
-            onClick={handleAccept}
-            className="h-8 rounded-md bg-forest px-4 text-xs font-medium text-cream hover:bg-forest-light"
-          >
-            Accept
-          </Button>
-          <Button
-            onClick={handleDecline}
-            variant="outline"
-            className="h-8 rounded-md border-border px-4 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            Decline
-          </Button>
-        </div>
-      </div>
+    <div className="shell cookie">
+      {enabled && <Analytics />}
+      <a href="/privacy">{es ? "Privacidad" : "Privacy"}</a>
+      {enabled !== undefined && (
+        <button aria-pressed={enabled} onClick={toggle}>
+          {es ? "Analítica de visitas" : "Visitor analytics"} ·{" "}
+          {enabled ? (es ? "Activada" : "On") : es ? "Desactivada" : "Off"}
+        </button>
+      )}
+      {failed && (
+        <span role="alert">
+          {es
+            ? "No se pudo guardar tu preferencia."
+            : "Your browser could not save this preference."}
+        </span>
+      )}
     </div>
   );
 }

@@ -1,13 +1,17 @@
 # La Condesa Weekly
 
-An editorial Next.js site for La Condesa (lacondesa.mx), with stories, interviews, restaurant reviews, and lists managed in Sanity CMS.
+A bilingual Next.js guide to Mexico City. English runs at `/`, Spanish at `/es`. The journal, team and newsletter retain their existing English routes.
 
+## Directory and guides
 
-## Editorial focus
+The paired routes are `/spots` and `/es/lugares` for places, plus `/lists` and `/es/guias` for editorial lists. Visitors save places in their browser. No account is needed.
 
-The primary navigation is Journal (`/blog`), People (`/stories`), Lists (`/lists`), and About. There are no visitor accounts or authentication flows. Newsletter subscription is optional and only collects an email address.
+1. Add a verified place to `src/lib/guide/places.ts` with a stable key, public slug, street address, source link and text in both languages. Add a complementary stop in `pairings.ts`.
+2. Reference the key in `src/lib/guide/guides.ts`. Use a unique slug per language. Add the cover to `public/images/guide`. Enable a walking route only for stops in walking order.
+3. The site generates paths, related links, alternate language links and sitemap entries from these records. The English directory can also list published Sanity restaurants with photographs. Local records take precedence when the URLs match.
+4. After building and starting the app, run `node scripts/check-guide.mjs http://127.0.0.1:3000` to check all sitemap responses and the guide metadata, cross-links and structured data.
 
-In `/studio`, use **Journal — stories & reviews** for articles, tips, place stories, and restaurant reviews; **People — interviews** for portrait interviews; and **Lists & guides** for listicles. Authors and site settings remain available. Directory, community voting, openings, and newsletter archives are retained under **Additional content**, outside the main visitor navigation.
+In `/studio`, use Journal for articles, People for interviews and Lists for additional English guides. Use slugs that are distinct from the bilingual guides. The other content types, authors and site settings remain available.
 
 `/listas`, `/listas/[slug]`, `/equipo`, and `/contacto` redirect permanently to their canonical English routes. The static `/historias` portraits contain different content from the CMS interviews and remain accessible through existing URLs.
 

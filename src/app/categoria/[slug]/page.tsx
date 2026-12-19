@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import {
   getAllCategorySlugs,
@@ -54,7 +54,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
   const list = await getRestaurantsByCategorySlug(slug);
-  if (list.length === 0) notFound();
+  if (list.length === 0) {
+    const oldCategories:Record<string,string> = { cafe:"cafes", breakfast:"cafes","juice-bar":"cafes","breakfast-brunch":"cafes",taqueria:"tacos",mexican:"food","wine-bar":"bars",dinner:"food",tapas:"food",italian:"food" };
+    if (Object.hasOwn(oldCategories,slug)) redirect("/spots?category="+oldCategories[slug]);
+    notFound();
+  }
 
   const label = await labelForSlug(slug);
 
