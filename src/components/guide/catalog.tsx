@@ -1,24 +1,7 @@
 "use client";
 
-import { useSyncExternalStore, useState } from "react";
-import {
-  ArrowUpRight,
-  Bookmark,
-  Search,
-  X,
-  type LucideIcon,
-  Trees,
-  Coffee,
-  Utensils,
-  Croissant,
-  Martini,
-  Landmark,
-  Library,
-  ShoppingBasket,
-  Scissors,
-  Building2,
-  Sandwich,
-} from "lucide-react";
+import { useEffect, useSyncExternalStore, useState } from "react";
+import { ArrowUpRight, Bookmark, Search, X } from "lucide-react";
 import Link from "next/link";
 import type { Lang, Category } from "@/lib/guide/places";
 
@@ -95,19 +78,6 @@ export function Save({
   );
 }
 
-const icons: Record<Category, LucideIcon> = {
-  cafes: Coffee,
-  food: Utensils,
-  bakery: Croissant,
-  tacos: Sandwich,
-  parks: Trees,
-  bars: Martini,
-  art: Landmark,
-  landmarks: Building2,
-  books: Library,
-  shops: ShoppingBasket,
-  services: Scissors,
-};
 export type Row = {
   slug: string;
   name: string;
@@ -126,23 +96,6 @@ function normalize(s: string) {
     .toLowerCase()
     .trim();
 }
-function subscribeLocation(notify: () => void) {
-  window.addEventListener("popstate", notify);
-  window.addEventListener("filterchange", notify);
-  return () => {
-    window.removeEventListener("popstate", notify);
-    window.removeEventListener("filterchange", notify);
-  };
-}
-function change(updates: Record<string, string>) {
-  const url = new URL(location.href);
-  for (const [key, value] of Object.entries(updates)) {
-    if (value) url.searchParams.set(key, value);
-    else url.searchParams.delete(key);
-  }
-  window.history.replaceState(null, "", url);
-  window.dispatchEvent(new Event("filterchange"));
-}
 export function Catalog({
   lang,
   rows,
@@ -158,12 +111,25 @@ export function Catalog({
 }) {
   const es = lang === "es";
   const saved = useSaved();
-  const search = useSyncExternalStore(
-    subscribeLocation,
-    () => location.search,
-    () => "",
-  );
+  // Keep the controls and results together even during overlapping router transitions.
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const restore = () => setSearch(window.location.search);
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   const params = new URLSearchParams(search);
+  function change(updates: Record<string, string>) {
+    const url = new URL(window.location.href);
+    url.search = search;
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    setSearch(url.search);
+    window.history.replaceState(null, "", url);
+  }
   const q = params.get("q") || "";
   const area = fixed || params.get("neighborhood") || "";
   const category = params.get("category") || "";
@@ -268,13 +234,9 @@ export function Catalog({
       )}
       <ul className="places">
         {matches.map((r) => {
-          const Icon = icons[r.category];
           return (
             <li key={r.href}>
               <Link href={r.href} prefetch={false}>
-                <span className={"pictogram " + r.category}>
-                  <Icon size={22} strokeWidth={1.6} />
-                </span>
                 <span>
                   <small>
                     {categories.find((c) => c.value === r.category)?.label} ·{" "}

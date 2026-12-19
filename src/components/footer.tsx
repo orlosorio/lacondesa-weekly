@@ -14,6 +14,7 @@ export function Footer() {
     [es ? "/es/guias" : "/lists", es ? "Guías" : "Guides"],
     ["/blog", es ? "Revista" : "Journal"],
     ["/stories", es ? "Entrevistas" : "People"],
+    ["/about", es ? "Nosotros" : "About"],
     ["/team", es ? "Equipo" : "Team"],
     [
       es ? "/nueva-apertura" : "/submit",

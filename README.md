@@ -7,7 +7,7 @@ A bilingual Next.js guide to Mexico City. English runs at `/`, Spanish at `/es`.
 The paired routes are `/spots` and `/es/lugares` for places, plus `/lists` and `/es/guias` for editorial lists. Visitors save places in their browser. No account is needed.
 
 1. Add a verified place to `src/lib/guide/places.ts` with a stable key, public slug, street address, source link and text in both languages. Add a complementary stop in `pairings.ts`.
-2. Reference the key in `src/lib/guide/guides.ts`. Use a unique slug per language. Add the cover to `public/images/guide`. Enable a walking route only for stops in walking order.
+2. Reference the key in `src/lib/guide/guides.ts`. Use a unique slug per language. Add the cover to `public/images/editorial`. Enable a walking route only for stops in walking order.
 3. The site generates paths, related links, alternate language links and sitemap entries from these records. The English directory can also list published Sanity restaurants with photographs. Local records take precedence when the URLs match.
 4. After building and starting the app, run `node scripts/check-guide.mjs http://127.0.0.1:3000` to check all sitemap responses and the guide metadata, cross-links and structured data.
 

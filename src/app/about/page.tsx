@@ -64,6 +64,9 @@ export default function AboutPage() {
               Every Thursday, we send out a carefully curated email with the best
               of what&apos;s happening in the neighborhood. Directory entries link to local institutions, businesses and published guides. Check the linked source for current hours, menus and bookings.
             </p>
+            <p>
+              The covers of our neighborhood guides use AI-generated scenes to evoke daily life in Mexico City. They do not show the exact businesses listed.
+            </p>
           </div>
 
           {/* What We Cover */}

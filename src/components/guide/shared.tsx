@@ -80,7 +80,15 @@ export function IndexData({
     />
   );
 }
-export function Cards({ items, lang }: { items: Guide[]; lang: Lang }) {
+export function Cards({
+  items,
+  lang,
+  summaries = false,
+}: {
+  items: Guide[];
+  lang: Lang;
+  summaries?: boolean;
+}) {
   return (
     <div className="guide-grid">
       {items.map((g) => (
@@ -90,7 +98,7 @@ export function Cards({ items, lang }: { items: Guide[]; lang: Lang }) {
           key={g.slug.en}
           prefetch={false}
         >
-          <div className="cover">
+          <div className={"cover cover-" + g.art}>
             <Image
               unoptimized
               src={artPath(g.art)}
@@ -104,6 +112,7 @@ export function Cards({ items, lang }: { items: Guide[]; lang: Lang }) {
             <span /> {g.ids.length} {lang === "es" ? "lugares" : "places"}
           </p>
           <h3>{g.title[lang]}</h3>
+          {summaries && <p className="summary">{g.intro[lang]}</p>}
         </Link>
       ))}
     </div>

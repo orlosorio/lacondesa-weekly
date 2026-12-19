@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { useRef } from "react";
-import { Bookmark, Menu, X } from "lucide-react";
+import { ArrowRight, Bookmark, Menu, Search, X } from "lucide-react";
 
 export function Brand({ href }: { href: string }) {
   return (
     <Link href={href} className="brand">
-      <span aria-hidden="true" className="flower" />
       La Condesa
     </Link>
   );
@@ -21,13 +20,13 @@ export function HomeNavigation({
   const es = pathname === "/es" || pathname.startsWith("/es/");
   const home = es ? "/es" : "/";
   const menu = useRef<HTMLDetailsElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const directory = es ? "/es/lugares" : "/spots";
+  const lists = es ? "/es/guias" : "/lists";
   const links = [
+    [lists, es ? "Guías" : "Guides"],
     [directory, es ? "Directorio" : "Directory"],
     [home + "#barrios", es ? "Colonias" : "Neighborhoods"],
-    [es ? "/es/guias" : "/lists", es ? "Guías" : "Guides"],
-    ["/blog", es ? "Revista" : "Journal"],
-    ["/about", es ? "Nosotros" : "About"],
   ];
   const navigation = links.map(([href, label]) => (
     <Link
@@ -42,36 +41,33 @@ export function HomeNavigation({
       {label}
     </Link>
   ));
-  const other = translations[pathname] ?? (es ? "/" : "/es");
+  const extras = (
+    <>
+      <Link href="/blog">{es ? "Revista" : "Journal"}</Link>
+      <Link href={home + "#newsletter"}>{es ? "Boletín" : "Newsletter"}</Link>
+    </>
+  );
+  const language = (
+    <Link
+      className="language"
+      href={translations[pathname] ?? (es ? "/" : "/es")}
+      hrefLang={es ? "en" : "es"}
+      aria-label={es ? "Read in English" : "Leer en español"}
+    >
+      {es ? "EN" : "ES"}
+    </Link>
+  );
+  const label = es ? "Buscar en el directorio" : "Search the directory";
   return (
-    <header lang={es ? "es" : "en"} className="he-header">
+    <header className="he-header" lang={es ? "es" : "en"}>
       <a href="#home-content" className="he-skip-link">
         {es ? "Saltar al contenido" : "Skip to content"}
       </a>
-      <div className="shell mast">
-        <Brand href={home} />
+      <div className="mast shell">
         <nav className="desktop-nav" aria-label={es ? "Principal" : "Main"}>
           {navigation}
         </nav>
-        <div className="utilities">
-          <Link
-            className="language"
-            href={other}
-            hrefLang={es ? "en" : "es"}
-            aria-label={es ? "Read in English" : "Leer en español"}
-          >
-            {es ? "EN" : "ES"}
-          </Link>
-          <a
-            href={directory + "?saved=1"}
-            className="saved"
-            aria-label={es ? "Lugares guardados" : "Saved places"}
-          >
-            <Bookmark size={20} />
-          </a>
-          <Link className="pill news-link" href={home + "#newsletter"}>
-            {es ? "Boletín" : "Newsletter"}
-          </Link>
+        <div className="mobile-only">
           <details
             ref={menu}
             className="mobile-menu"
@@ -83,8 +79,8 @@ export function HomeNavigation({
             }}
           >
             <summary aria-label={es ? "Menú" : "Menu"}>
-              <Menu />
-              <X />
+              <Menu size={21} />
+              <X size={21} />
             </summary>
             <nav
               aria-label={es ? "Navegación móvil" : "Mobile"}
@@ -93,13 +89,86 @@ export function HomeNavigation({
               }}
             >
               {navigation}
-              <Link href={home + "#newsletter"}>
-                {es ? "Boletín" : "Newsletter"}
-              </Link>
+              {extras}
+              <Link href="/about">{es ? "Nosotros" : "About"}</Link>
             </nav>
           </details>
+          {language}
+        </div>
+        <Brand href={home} />
+        <div className="utilities">
+          <div className="desktop-nav">
+            {extras}
+            {language}
+          </div>
+          <a
+            href={directory + "?saved=1"}
+            className="saved"
+            aria-label={es ? "Lugares guardados" : "Saved places"}
+          >
+            <Bookmark size={20} strokeWidth={1.6} />
+          </a>
+          <button
+            type="button"
+            className="search-toggle"
+            aria-label={label}
+            aria-haspopup="dialog"
+            onClick={() => {
+              if (menu.current) menu.current.open = false;
+              dialog.current?.showModal();
+              dialog.current?.querySelector("input")?.focus();
+            }}
+          >
+            <Search size={21} strokeWidth={1.65} />
+          </button>
         </div>
       </div>
+      <dialog
+        ref={dialog}
+        className="search-panel"
+        aria-label={label}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div>
+          <div className="search-top">
+            <p className="kicker">{label}</p>
+            <button
+              aria-label={es ? "Cerrar" : "Close"}
+              onClick={() => dialog.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <form action={directory} role="search">
+            <input
+              name="q"
+              placeholder={
+                es ? "Lugar, calle o colonia" : "Place, street or neighborhood"
+              }
+              aria-label={label}
+              type="search"
+            />
+            <button type="submit" aria-label={es ? "Buscar" : "Search"}>
+              <ArrowRight size={26} />
+            </button>
+          </form>
+          <nav aria-label={es ? "Categorías" : "Categories"}>
+            {[
+              ["cafes", es ? "Cafeterías" : "Cafés"],
+              ["food", es ? "Restaurantes" : "Restaurants"],
+              ["parks", es ? "Parques" : "Parks"],
+              ["bars", es ? "Bares" : "Bars"],
+              ["art", es ? "Arte y museos" : "Art & museums"],
+            ].map(([slug, title]) => (
+              <a key={slug} href={directory + "?category=" + slug}>
+                {title}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </dialog>
     </header>
   );
 }

@@ -188,7 +188,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           <Image
             priority
             unoptimized
-            className="detail-art"
+            className={"detail-art cover-" + g.art}
             src={artPath(g.art)}
             alt=""
             width={500}

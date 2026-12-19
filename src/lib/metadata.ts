@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const DEFAULT_OG_IMAGE = "https://lacondesa.mx/images/hero-condesa.png";
+const DEFAULT_OG_IMAGE = "https://lacondesa.mx/images/editorial/condesa.webp";
 
 export const defaultMetadata: Metadata = {
   openGraph: {

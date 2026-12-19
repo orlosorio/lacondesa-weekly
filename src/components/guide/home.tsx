@@ -1,9 +1,10 @@
+import { Cover } from "./cover";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin, Search } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { EmailSignup } from "@/components/email-signup";
 import { getArticles } from "@/sanity/fetch";
-import { directoryPath, listsPath, guides } from "@/lib/guide/guides";
+import { guidePath, listsPath, guides } from "@/lib/guide/guides";
 import { artPath, origin } from "@/lib/guide/paths";
 import { type Lang } from "@/lib/guide/places";
 import { Cards, Areas, Heading, JsonLd } from "./shared";
@@ -12,9 +13,35 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
   const es = lang === "es";
   const { sanityArticles } = await getArticles();
   const posts = sanityArticles?.filter((post) => post.hasBody).slice(0, 4);
-  const search = es ? "Busca un lugar o colonia" : "Search places or areas";
+  const features = [
+    {
+      art: "walk",
+      category: es ? "Paseos   /   Hipódromo" : "Walks   /   Hipódromo",
+      title: es ? "Una vuelta por" : "A walk along",
+      emphasis: "Avenida Ámsterdam",
+    },
+    {
+      art: "patio",
+      category: es ? "Restaurantes   /   Condesa" : "Restaurants   /   Condesa",
+      title: es ? "La hora de" : "A long lunch",
+      emphasis: es ? "la sobremesa" : "in Condesa",
+    },
+    {
+      art: "bar",
+      category: es ? "Bares   /   Roma y Condesa" : "Bars   /   Roma & Condesa",
+      title: es ? "La última copa" : "After dark",
+      emphasis: es ? "en el barrio" : "in the neighborhood",
+    },
+  ].map(({ art, ...story }) => ({
+    ...story,
+    href: guidePath(guides.find((g) => g.art === art)!, lang),
+    image: artPath(art),
+  }));
+  const selection = guides.filter((g) =>
+    ["coffee", "roma", "books"].includes(g.art),
+  );
   return (
-    <main className="guide shell" lang={lang}>
+    <main className="guide shell front" lang={lang}>
       <JsonLd
         value={{
           "@type": "WebSite",
@@ -23,70 +50,50 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
           inLanguage: ["en", "es"],
         }}
       />
-      <section className="hero">
-        <div className="intro">
-          <p className="kicker">
-            <MapPin size={15} strokeWidth={2.3} />
-            {es ? "Ciudad de México" : "Mexico City"}
-          </p>
-          <h1>
-            {es ? "Tu guía de" : "Your guide to"} <br />
-            <em>{es ? "la Condesa" : "La Condesa"}</em>
-            <span>.</span>
-          </h1>
-          <p className="deck">
-            {es
-              ? "Cafés, restaurantes y paseos por la Condesa, la Roma y el Paseo de la Reforma."
-              : "Local cafés, restaurants and walks in Condesa, Roma Norte and along Paseo de la Reforma."}
-          </p>
-          <form action={directoryPath(lang)} role="search">
-            <Search size={21} aria-hidden />
-            <input
-              name="q"
-              type="search"
-              aria-label={search}
-              placeholder={search}
-            />
-            <button aria-label={es ? "Buscar" : "Search"}>
-              <ArrowRight size={23} />
-            </button>
-          </form>
-          <div className="popular">
-            <span>{es ? "Populares" : "Popular"}</span>
-            {[
-              ["cafes", es ? "Cafeterías" : "Cafés"],
-              ["food", es ? "Restaurantes" : "Restaurants"],
-              ["parks", es ? "Parques" : "Parks"],
-              ["bars", es ? "Bares" : "Bars"],
-            ].map(([slug, label]) => (
-              <Link href={directoryPath(lang) + "?category=" + slug} key={slug}>
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
-        <Image
-          src={artPath("condesa")}
-          width={1536}
-          height={1024}
-          alt={
-            es
-              ? "Una ciclista entre jacarandas y edificios art déco con el Ángel al fondo"
-              : "A cyclist passing a jacaranda tree and Art Deco café with the Ángel in the distance"
-          }
-          className="city"
-          sizes="(max-width: 760px) 95vw, (max-width: 1350px) 50vw, 675px"
-          priority
-        />
-      </section>
-      <section className="band" id="guides">
+      <h1 className="sr-only">
+        {es
+          ? "La Condesa, guía de estilo de vida en la Ciudad de México"
+          : "La Condesa, a Mexico City lifestyle guide"}
+      </h1>
+      <Cover lang={lang} stories={features} />
+      <section className="band selection" id="guides">
         <Heading
           href={listsPath(lang)}
           label={es ? "Todas las guías" : "All guides"}
         >
-          {es ? "Guías de barrio" : "Neighborhood guides"}
+          {es ? "Selección editorial" : "The neighborhood edit"}
         </Heading>
-        <Cards items={guides.slice(0, 4)} lang={lang} />
+        <Cards items={selection} summaries lang={lang} />
+      </section>
+      <section className="outing">
+        <Link href={guidePath(guides.find((g) => g.art === "market")!, lang)}>
+          <Image
+            src={artPath("market")}
+            width={621}
+            height={412}
+            alt=""
+            unoptimized
+          />
+          <div>
+            <p className="kicker">
+              {es ? "Vida de barrio" : "Local life"} &nbsp; / &nbsp; Roma Sur
+            </p>
+            <h2>
+              {es
+                ? "Del mercado al cine en la Roma Sur"
+                : "A market, a movie and tacos in Roma Sur"}
+            </h2>
+            <p className="deck">
+              {es
+                ? "Una vuelta por los puestos de Medellín, una función en el Tonalá y tacos de pie en Monterrey."
+                : "Browse the stalls at Mercado Medellín, catch a film at Cine Tonalá and finish with tacos on Monterrey."}
+            </p>
+            <span className="under">
+              {es ? "Leer la guía" : "Read the guide"}{" "}
+              <ArrowUpRight size={16} />
+            </span>
+          </div>
+        </Link>
       </section>
       <Areas lang={lang} />
       {posts?.length ? (

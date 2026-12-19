@@ -14,7 +14,8 @@ import {
 } from "./guides";
 
 export const areaPath = (a: Area, l: Lang) => directoryPath(l) + "/" + a;
-export const artPath = (art: string) => "/images/guide/" + art + ".webp";
+export const artPath = (art: string) =>
+  "/images/editorial/" + (art === "walk" ? "condesa" : art) + ".webp";
 export const origin = "https://lacondesa.mx";
 export const paths = [
   { en: "/", es: "/es" },
