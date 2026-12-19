@@ -702,10 +702,17 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 body:has(.he-header) .site-foot :is(a, button):focus-visible {
   outline-color: var(--paper);
 }
-.site-foot p {
+.footer-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 14px;
   color: var(--soft);
   margin-top: 14px;
+}
+.footer-location:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .site-foot nav,
 .cookie {

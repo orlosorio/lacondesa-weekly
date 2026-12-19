@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { Brand } from "./home-navigation";
 import { CookieBanner } from "./cookie-banner";
 
@@ -48,19 +49,27 @@ export function Footer() {
           unoptimized
           alt={
             es
-              ? "Ilustración de la Condesa al atardecer con jacarandas, la fuente del reloj del Parque México y un café de esquina."
-              : "An illustration of Condesa in the late afternoon with jacarandas, the clock fountain in Parque México and a corner café."
+              ? "Ilustración del Foro Lindbergh en el Parque México. Una patinadora cruza la explanada frente a las cinco columnas blancas, entre pérgolas de bugambilias."
+              : "Illustration of Foro Lindbergh in Parque México. A roller skater crosses the plaza in front of five white columns, framed by bougainvillea-covered pergolas."
           }
         />
       </picture>
       <div className="shell footer-links">
         <div>
           <Brand href={es ? "/es" : "/"} />
-          <p>
-            {es
-              ? "Hecho en la Condesa, CDMX."
-              : "Made in La Condesa, Mexico City."}
-          </p>
+          <Link
+            className="footer-location"
+            href={
+              es
+                ? "/es/lugares/hipodromo/parque-mexico"
+                : "/spots/hipodromo/parque-mexico"
+            }
+            prefetch={false}
+          >
+            <MapPin size={15} aria-hidden />
+            Foro Lindbergh · Parque México
+            <ArrowUpRight size={15} aria-hidden />
+          </Link>
         </div>
         <nav aria-label={es ? "Pie de página" : "Footer"}>
           {links.map(([href, label]) => (
