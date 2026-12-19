@@ -1,3 +1,4 @@
+import { DistrictSeal } from "./landmarks";
 import { Cover } from "./cover";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,40 +6,59 @@ import { ArrowUpRight } from "lucide-react";
 import { EmailSignup } from "@/components/email-signup";
 import { getArticles } from "@/sanity/fetch";
 import { guidePath, listsPath, guides } from "@/lib/guide/guides";
-import { artPath, origin } from "@/lib/guide/paths";
-import { type Lang } from "@/lib/guide/places";
+import { areaPath, artPath, origin } from "@/lib/guide/paths";
+import { areas, type Lang } from "@/lib/guide/places";
 import { Cards, Areas, Heading, JsonLd } from "./shared";
 
 export default async function GuideHome({ lang }: { lang: Lang }) {
   const es = lang === "es";
   const { sanityArticles } = await getArticles();
   const posts = sanityArticles?.filter((post) => post.hasBody).slice(0, 4);
-  const features = [
-    {
-      art: "walk",
-      category: es ? "Paseos   /   Hipódromo" : "Walks   /   Hipódromo",
-      title: es ? "Una vuelta por" : "A walk along",
-      emphasis: "Avenida Ámsterdam",
-    },
-    {
-      art: "patio",
-      category: es ? "Restaurantes   /   Condesa" : "Restaurants   /   Condesa",
-      title: es ? "La hora de" : "A long lunch",
-      emphasis: es ? "la sobremesa" : "in Condesa",
-    },
-    {
-      art: "bar",
-      category: es ? "Bares   /   Roma y Condesa" : "Bars   /   Roma & Condesa",
-      title: es ? "La última copa" : "After dark",
-      emphasis: es ? "en el barrio" : "in the neighborhood",
-    },
-  ].map(({ art, ...story }) => ({
+  const features = (
+    [
+      {
+        art: "walk",
+        area: "hipodromo",
+        category: es ? "Paseos   /   Hipódromo" : "Walks   /   Hipódromo",
+        title: es ? "Una vuelta por" : "A walk along",
+        emphasis: "Avenida Ámsterdam",
+      },
+      {
+        art: "patio",
+        area: "condesa",
+        category: es
+          ? "Restaurantes   /   Condesa"
+          : "Restaurants   /   Condesa",
+        title: es ? "La hora de" : "A long lunch",
+        emphasis: es ? "la sobremesa" : "in Condesa",
+      },
+      {
+        art: "bar",
+        area: "roma-norte",
+        category: es
+          ? "Bares   /   Roma y Condesa"
+          : "Bars   /   Roma & Condesa",
+        title: es ? "La última copa" : "After dark",
+        emphasis: es ? "en el barrio" : "in the neighborhood",
+      },
+    ] as const
+  ).map(({ art, area, ...story }) => ({
     ...story,
     href: guidePath(guides.find((g) => g.art === art)!, lang),
     image: artPath(art),
+    district: (
+      <Link
+        className="cover-seal"
+        href={areaPath(area, lang)}
+        aria-label={(es ? "Explora " : "Explore ") + areas[area].name}
+        title={(es ? "Explora " : "Explore ") + areas[area].name}
+      >
+        <DistrictSeal area={area} />
+      </Link>
+    ),
   }));
-  const selection = guides.filter((g) =>
-    ["coffee", "roma", "books"].includes(g.art),
+  const selection = ["coffee", "deco", "books"].map(
+    (art) => guides.find((g) => g.art === art)!,
   );
   return (
     <main className="guide shell front" lang={lang}>
@@ -61,7 +81,7 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
           href={listsPath(lang)}
           label={es ? "Todas las guías" : "All guides"}
         >
-          {es ? "Selección editorial" : "The neighborhood edit"}
+          {es ? "Postales del barrio" : "Condesa postcards"}
         </Heading>
         <Cards items={selection} summaries lang={lang} />
       </section>
@@ -76,7 +96,8 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
           />
           <div>
             <p className="kicker">
-              {es ? "Vida de barrio" : "Local life"} &nbsp; / &nbsp; Roma Sur
+              {es ? "Más allá de la Condesa" : "Beyond Condesa"} &nbsp; / &nbsp;
+              Roma Sur
             </p>
             <h2>
               {es
@@ -99,7 +120,7 @@ export default async function GuideHome({ lang }: { lang: Lang }) {
       {posts?.length ? (
         <section className="band" id="journal">
           <Heading href="/blog" label={es ? "Ver revista" : "All stories"}>
-            {es ? "De la revista en inglés" : "From the journal"}
+            {es ? "La revista en inglés" : "From the journal"}
           </Heading>
           <div className="journal" lang="en">
             {posts.map((p) => (

@@ -1,3 +1,4 @@
+import { Fan, Landmark } from "./landmarks";
 import { pairings } from "@/lib/guide/pairings";
 import type { PlaceId } from "@/lib/guide/places";
 import Image from "next/image";
@@ -90,6 +91,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
       <div className="split">
         <div>
           <p className="kicker">
+            <Fan />
             {categories[p.category][lang]} · {areas[p.area].name}
           </p>
           <h1>{p.name}</h1>
@@ -113,6 +115,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           <Source p={p} lang={lang} />
         </div>
         <aside>
+          <Landmark area={p.area} />
           <p className="kicker">{es ? "Combínalo con" : "Pair it with"}</p>
           <h2>
             <Link href={placePath(other, lang)}>
@@ -165,6 +168,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
         <header className="split">
           <div>
             <p className="kicker">
+              <Fan />
               {themes[g.theme][lang]} · {g.ids.length}{" "}
               {es ? "lugares" : "places"}
             </p>

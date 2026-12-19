@@ -1,3 +1,4 @@
+import { Landmark } from "./landmarks";
 import {
   places,
   allPlaces,
@@ -100,16 +101,25 @@ export default async function Directory({
             : [[title, directoryPath(lang)]]
         }
       />
-      <h1>
-        {area ? areas[area].name : es ? "Directorio local" : "Local directory"}
-      </h1>
-      <p className="deck">
-        {area
-          ? areas[area].intro[lang]
-          : es
-            ? "Explora por colonia, busca una dirección o guarda lugares para tu próxima salida."
-            : "Explore by neighborhood, look up an address or save places for your next outing."}
-      </p>
+      <header className="district-heading">
+        <div>
+          <h1>
+            {area
+              ? areas[area].name
+              : es
+                ? "Directorio local"
+                : "Local directory"}
+          </h1>
+          <p className="deck">
+            {area
+              ? areas[area].intro[lang]
+              : es
+                ? "Explora por colonia, busca una dirección o guarda lugares para tu próxima salida."
+                : "Explore by neighborhood, look up an address or save places for your next outing."}
+          </p>
+        </div>
+        <Landmark area={area ?? "hipodromo"} />
+      </header>
       <IndexData items={rows} />
       <Catalog
         lang={lang}

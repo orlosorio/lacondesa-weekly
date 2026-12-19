@@ -1,3 +1,4 @@
+import { Fan, Landmark } from "./landmarks";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
@@ -129,7 +130,10 @@ export function Heading({
 }) {
   return (
     <div className="section-heading">
-      <h2>{children}</h2>
+      <h2>
+        <Fan />
+        {children}
+      </h2>
       {href && (
         <Link className="under" href={href}>
           {label} <ArrowRight size={17} />
@@ -146,17 +150,17 @@ export function Areas({ lang }: { lang: Lang }) {
         href={directoryPath(lang)}
         label={es ? "Ver directorio" : "All places"}
       >
-        {es ? "Explora por zona" : "By neighborhood"}
+        {es ? "De colonia en colonia" : "Neighborhoods"}
       </Heading>
       <div className="area-grid">
         {areaKeys.map((key) => (
           <Link key={key} href={areaPath(key, lang)}>
+            <Landmark area={key} />
             <span>{areas[key].name}</span>
             <small>
               {allPlaces.filter((p) => p.area === key).length}{" "}
               {es ? "lugares" : "places"}
             </small>
-            <ArrowRight size={20} />
           </Link>
         ))}
       </div>

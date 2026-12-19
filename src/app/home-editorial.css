@@ -1,16 +1,19 @@
 /* The city guide and the journal share a masthead and typography. */
 body:has(.he-header) {
-  --paper: #fdfcf9;
-  --ink: #1c1b18;
-  --rule: #dbd9d2;
-  --soft: #65625b;
+  --paper: #fbf8ee;
+  --ink: #113e33;
+  --rule: #cbd0bd;
+  --soft: #4e5d52;
+  --clay: #a63c22;
+  --scene-paper: var(--paper);
+  --scene-sun: #d35930;
   --display: var(--font-caslon), Georgia, serif;
   --text: "Helvetica Neue", var(--font-plex-sans), Arial, sans-serif;
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--paper);
   --muted-foreground: var(--soft);
-  --secondary: #f1efe9;
+  --secondary: #f3eedf;
   --border: var(--rule);
   --primary: var(--ink);
   --primary-foreground: var(--paper);
@@ -55,14 +58,56 @@ body:not(:has(.guide)) .he-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 86px;
+  min-height: 98px;
   font-size: 14px;
 }
 .brand {
-  font: 400 40px/1 var(--display);
-  letter-spacing: -0.065em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(207px, 17.8vw, 258px);
+  gap: 9px;
   white-space: nowrap;
 }
+.brand img {
+  width: 100%;
+  height: auto;
+}
+.brand span {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  text-transform: uppercase;
+  font:
+    600 clamp(9px, 0.74vw, 11px)/1 var(--font-plex-sans),
+    sans-serif;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+}
+.brand span::before,
+.brand span::after {
+  content: "";
+  width: 2.45em;
+  height: 4px;
+  border-block: 1px solid var(--clay);
+  transform: skewX(28deg);
+}
+.brand span::after {
+  transform: skewX(-28deg);
+}
+.he-header :is(.desktop-nav, .mobile-menu) a:is(:hover, [aria-current]),
+.language:hover,
+.search-toggle:hover,
+.saved:hover {
+  color: var(--clay);
+}
+body:not(:has(.guide)) .mast {
+  min-height: 80px;
+}
+body:not(:has(.guide)) .mast .brand {
+  max-width: 215px;
+}
+
 .desktop-nav,
 .utilities,
 .search-top,
@@ -209,15 +254,17 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
   font-size: clamp(17px, 1.36vw, 21px);
   line-height: 1.55;
   max-width: 66ch;
-  color: #504e48;
+  color: #354a3f;
   text-wrap: pretty;
 }
 .guide .kicker,
 .he-label,
 .search-panel .kicker,
 .places small {
-  font: 500 11px/1.5 var(--text);
-  color: var(--soft);
+  font:
+    600 11px/1.5 var(--font-plex-sans),
+    sans-serif;
+  color: var(--clay);
   text-transform: uppercase;
   letter-spacing: 0.135em;
 }
@@ -230,10 +277,30 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
 }
 .under svg,
 .address svg,
-.area-grid svg,
 .split aside svg {
   flex: none;
   stroke-width: 1.5;
+}
+.under svg,
+.guide .places strong svg,
+.guide .read h2 svg,
+.he-text-link,
+.save[aria-pressed="true"],
+.guide .number {
+  color: var(--clay);
+}
+.fan {
+  display: inline-block;
+  color: var(--scene-sun);
+  vertical-align: -0.01em;
+  width: 0.92em;
+  height: auto;
+  margin-right: 0.35em;
+}
+.kicker .fan {
+  width: 1.55em;
+  margin-right: 0.85em;
+  vertical-align: -0.3em;
 }
 .he-text-link {
   display: inline-block;
@@ -249,7 +316,7 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
   position: relative;
   isolation: isolate;
   background: #28261f;
-  color: white;
+  color: #fffaf0;
   height: clamp(480px, 41.7vw, 760px);
   touch-action: pan-y pinch-zoom;
 }
@@ -280,7 +347,29 @@ body:has(.he-header) :is(.query, .search-panel form) input:focus-visible {
     ),
     linear-gradient(0deg, rgba(12, 10, 7, 0.45), transparent 47%);
 }
+.cover-seal {
+  position: absolute;
+  top: clamp(28px, 3.2vw, 58px);
+  right: 0;
+  color: var(--ink);
+  width: clamp(116px, 10.4vw, 168px);
+  transform: rotate(10deg);
+  transition: transform 0.35s;
+  border-radius: 50%;
+}
+.district-seal {
+  display: block;
+  width: 100%;
+  --scene-paper: #fff5d9;
+  font-family: var(--font-plex-sans), sans-serif;
+  font-weight: 600;
+}
+.cover-seal:hover,
+.cover-seal:focus-visible {
+  transform: rotate(-4deg);
+}
 .cover-layout {
+  position: relative;
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -419,9 +508,10 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   margin: 19px 0 9px;
 }
 .guide-card .kicker span {
-  height: 1px;
-  width: 20px;
+  height: 5px;
+  width: 5px;
   background: currentColor;
+  transform: rotate(45deg);
 }
 .selection h3 {
   font-size: clamp(24px, 2.15vw, 34px);
@@ -462,34 +552,76 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   text-underline-offset: 0.15em;
   text-decoration-thickness: 1px;
 }
-.area-grid,
 .journal,
 .places {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 5%;
 }
-.area-grid a,
 .journal a,
 .split aside h2 a {
   display: flex;
   gap: 16px;
   align-items: center;
 }
-.area-grid a,
 .journal a {
   border-top: 1px solid var(--rule);
   padding-block: 22px;
 }
+.area-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+  padding-block: 32px;
+}
+.area-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  padding-block: 8px;
+}
+.area-grid a + a {
+  border-left: 1px solid var(--rule);
+}
 .area-grid a span {
-  font: 400 clamp(22px, 2vw, 32px)/1.25 var(--display);
+  font: 400 clamp(20px, 1.72vw, 29px)/1.25 var(--display);
   letter-spacing: -0.03em;
 }
 .area-grid small {
   font-size: 13px;
   color: var(--soft);
-  margin-left: auto;
+}
+.landmark {
+  display: block;
+  width: 130px;
+  max-width: 100%;
+  color: var(--ink);
+}
+.area-grid .landmark {
+  width: 70%;
+  max-width: 160px;
+  margin-bottom: 9px;
+  transition: transform 0.35s;
+}
+.area-grid a:hover .landmark {
+  transform: translateY(-4px);
+}
+.district-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4%;
+}
+.district-heading .landmark {
+  width: clamp(160px, 17vw, 265px);
   flex: none;
+  margin-right: 4%;
+}
+.split aside .landmark {
+  margin-bottom: 22px;
+  width: 142px;
 }
 .journal a {
   position: relative;
@@ -539,8 +671,19 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   font-size: 15px;
 }
 .site-foot {
-  border-top: 1px solid var(--rule);
+  background: var(--ink);
+  color: var(--paper);
+  --soft: #e6e3d5;
+  --rule: #527067;
+  --clay: #e99465;
   padding-block: 48px 28px;
+}
+.site-foot .brand img {
+  filter: brightness(0) invert(97%) sepia(21%) saturate(342%) hue-rotate(318deg)
+    brightness(106%);
+}
+body:has(.he-header) .site-foot :is(a, button):focus-visible {
+  outline-color: var(--paper);
 }
 .site-foot p {
   font-size: 14px;
@@ -562,6 +705,29 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 }
 
 /* Directory and reading pages */
+.journal-index {
+  max-width: 1180px;
+}
+.journal-index .district-heading {
+  padding-bottom: 42px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--rule);
+}
+.journal-index .journal-articles {
+  padding-bottom: 44px;
+}
+.journal-index .journal-articles h2 {
+  font-size: clamp(25px, 2.3vw, 35px);
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  margin-block: 10px;
+}
+.journal-articles a:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+}
+
 .interior {
   padding-top: 28px;
   padding-bottom: 30px;
@@ -656,7 +822,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 }
 .pill:hover,
 .signup button:hover {
-  background: #46443f;
+  background: #225646;
 }
 .result-count {
   justify-content: space-between;
@@ -769,7 +935,15 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 
 @media (max-width: 1050px) {
   .brand {
-    font-size: 34px;
+    width: 200px;
+  }
+  .area-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 0;
+    padding-block: 22px;
+  }
+  .area-grid a:nth-child(4) {
+    border-left: none;
   }
   .mast {
     min-height: 78px;
@@ -801,7 +975,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 }
 @media (max-width: 930px) {
   .mast {
-    min-height: 70px;
+    min-height: 80px;
   }
   .desktop-nav {
     display: none;
@@ -824,7 +998,7 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
     background: var(--paper);
     padding: 6px 5% 28px;
     box-shadow: 0 20px 26px rgb(0 0 0 / 0.1);
-    max-height: calc(100dvh - 70px);
+    max-height: calc(100dvh - 80px);
     overflow: auto;
   }
   .mobile-menu a {
@@ -892,11 +1066,76 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
 }
 @media (max-width: 740px) {
   .mast {
-    min-height: 64px;
+    min-height: 72px;
   }
   .brand {
-    font-size: 28px;
+    width: clamp(150px, 43vw, 190px);
+    gap: 6px;
   }
+  .brand span {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+  }
+  .brand span::before,
+  .brand span::after {
+    width: 1.7em;
+  }
+  .cover-seal {
+    width: clamp(92px, 24vw, 116px);
+    top: 22px;
+  }
+  .district-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 8px;
+  }
+  .district-heading > div {
+    display: contents;
+  }
+  .guide .district-heading h1 {
+    margin: 0;
+    align-self: center;
+  }
+  .district-heading .landmark {
+    grid-column: 2;
+    grid-row: 1;
+    width: clamp(82px, 24vw, 130px);
+    margin: 0;
+  }
+  .district-heading .deck {
+    grid-column: 1/-1;
+  }
+  .split aside .landmark {
+    width: 112px;
+    margin-bottom: 16px;
+  }
+  .area-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+  .area-grid .landmark {
+    max-width: 118px;
+  }
+  .area-grid a:nth-child(odd) {
+    border-left: none;
+  }
+  .area-grid a:nth-child(4) {
+    border-left: 1px solid var(--rule);
+  }
+  .area-grid a span {
+    font-size: 21px;
+  }
+  .front .selection h2 {
+    font-size: clamp(21px, 6.2vw, 30px);
+  }
+  .section-heading h2 .fan {
+    display: none;
+  }
+  .front .selection .fan {
+    display: inline-block;
+    width: 0.88em;
+  }
+
   .cover-story {
     height: clamp(460px, 65svh, 570px);
   }
@@ -973,7 +1212,6 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   .guide-grid:has(> :last-child:nth-child(3)),
   .guide-grid:has(> :last-child:nth-child(6)),
   .guide-grid,
-  .area-grid,
   .journal,
   .places,
   .outing > a,
@@ -1010,7 +1248,6 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   .outing .under {
     margin-top: 16px;
   }
-  .area-grid a,
   .journal a {
     padding-block: 18px;
   }
@@ -1142,9 +1379,6 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   }
 }
 @media (max-width: 420px) {
-  .brand {
-    font-size: 25px;
-  }
   .utilities,
   .mobile-only {
     gap: 10px;
@@ -1158,8 +1392,14 @@ body:has(.he-header) .cover-story :is(a, button):focus-visible {
   }
 }
 @media (max-width: 365px) {
-  .brand {
-    font-size: 23px;
+  .mast .brand {
+    width: 143px;
+  }
+  .front .selection h2 .fan {
+    display: none;
+  }
+  .area-grid a span {
+    font-size: 19px;
   }
   .mobile-only,
   .utilities {

@@ -3,13 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Lang } from "@/lib/guide/places";
 
 type Story = {
   href: string;
   image: string;
   category: string;
+  district: ReactNode;
   title: string;
   emphasis: string;
 };
@@ -61,6 +62,7 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
         </div>
       ))}
       <div className="cover-layout shell">
+        {stories[current].district}
         <div aria-live="polite" aria-atomic className="cover-copy">
           <Link href={stories[current].href} className="feature-link">
             <p className="kicker">{stories[current].category}</p>

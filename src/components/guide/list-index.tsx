@@ -1,3 +1,4 @@
+import { Landmark, Fan } from "./landmarks";
 import Link from "next/link";
 import { getListicles } from "@/sanity/fetch";
 import { guides, listsPath, guidePath, themes } from "@/lib/guide/guides";
@@ -17,12 +18,17 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
         lang={lang}
         items={[[es ? "Guías" : "Guides", listsPath(lang)]]}
       />
-      <h1>{es ? "Guías de barrio" : "Neighborhood guides"}</h1>
-      <p className="deck">
-        {es
-          ? "Elige un tema y encuentra un plan para hoy."
-          : "Pick a theme for an afternoon in Mexico City."}
-      </p>
+      <header className="district-heading">
+        <div>
+          <h1>{es ? "Guías de barrio" : "Neighborhood guides"}</h1>
+          <p className="deck">
+            {es
+              ? "Elige un tema y encuentra un plan para hoy."
+              : "Pick a theme for an afternoon in Mexico City."}
+          </p>
+        </div>
+        <Landmark area="condesa" />
+      </header>
       <IndexData
         items={guides.map((g) => ({
           name: g.title[lang],
@@ -38,7 +44,10 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
       </nav>
       {Object.entries(themes).map(([id, title]) => (
         <section className="band" key={id} id={id}>
-          <h2>{title[lang]}</h2>
+          <h2>
+            <Fan />
+            {title[lang]}
+          </h2>
           <Cards lang={lang} items={guides.filter((g) => g.theme === id)} />
         </section>
       ))}

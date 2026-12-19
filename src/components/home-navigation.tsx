@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowRight, Bookmark, Menu, Search, X } from "lucide-react";
@@ -5,7 +6,15 @@ import { ArrowRight, Bookmark, Menu, Search, X } from "lucide-react";
 export function Brand({ href }: { href: string }) {
   return (
     <Link href={href} className="brand">
-      La Condesa
+      <Image
+        alt="La Condesa"
+        width={455}
+        height={66}
+        src="/brand.svg"
+        unoptimized
+        loading="eager"
+      />
+      <span lang="es">Ciudad de México</span>
     </Link>
   );
 }
@@ -43,7 +52,12 @@ export function HomeNavigation({
   ));
   const extras = (
     <>
-      <Link href="/blog">{es ? "Revista" : "Journal"}</Link>
+      <Link
+        href="/blog"
+        aria-current={pathname === "/blog" ? "page" : undefined}
+      >
+        {es ? "Revista" : "Journal"}
+      </Link>
       <Link href={home + "#newsletter"}>{es ? "Boletín" : "Newsletter"}</Link>
     </>
   );
