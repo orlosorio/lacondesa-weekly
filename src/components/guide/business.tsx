@@ -23,6 +23,10 @@ export default function BusinessPage({ lang }: { lang: Lang }) {
         </p>
       </IllustratedHeading>
       <BusinessForm lang={lang} />
+      <a href="/advertise" className="under">
+        {es ? "Publicidad en el boletín (en inglés)" : "Newsletter advertising"}{" "}
+        ↗
+      </a>
     </main>
   );
 }

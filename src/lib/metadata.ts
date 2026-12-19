@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const DEFAULT_OG_IMAGE = "https://lacondesa.mx/images/postales/share.webp";
+const DEFAULT_OG_IMAGE = "https://lacondesa.mx/social/cover.jpg";
 
 export const defaultMetadata: Metadata = {
   openGraph: {
@@ -16,7 +16,7 @@ export const defaultMetadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@lacondesa",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

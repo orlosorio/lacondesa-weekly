@@ -1,3 +1,4 @@
+import { editors, teamPath, authorPath, aboutPath } from "./editors";
 import {
   allPlaces,
   areaKeys,
@@ -20,6 +21,12 @@ export const businessPath = (l: Lang) =>
 export const paths = [
   { en: businessPath("en"), es: businessPath("es") },
   { en: "/", es: "/es" },
+  { en: aboutPath("en"), es: aboutPath("es") },
+  { en: teamPath("en"), es: teamPath("es") },
+  ...editors.map((editor) => ({
+    en: authorPath(editor.slug, "en"),
+    es: authorPath(editor.slug, "es"),
+  })),
   { en: directoryPath("en"), es: directoryPath("es") },
   { en: listsPath("en"), es: listsPath("es") },
   ...areaKeys.map((a) => ({ en: areaPath(a, "en"), es: areaPath(a, "es") })),

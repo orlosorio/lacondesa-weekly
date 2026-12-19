@@ -1,0 +1,171 @@
+import { meta } from "@/lib/guide/metadata";
+export const metadata = meta(
+  "en",
+  "/advertise",
+  "Advertise in La Condesa",
+  "Explore sponsorship formats and contact the team about featuring a local business in La Condesa Weekly.",
+);
+import { IllustratedHeading } from "@/components/guide/illustration";
+import { Badge } from "@/components/ui/badge";
+import { Check } from "lucide-react";
+
+const tiers = [
+  {
+    name: "Promoted Event",
+    price: "$75-100",
+    period: "per issue",
+    description: "Perfect for events and limited-time offers",
+    features: [
+      "Ideal for local businesses and venues",
+      "Link to event page or tickets",
+      "Event name, date, and brief description",
+      "Text listing in events section",
+    ],
+    popular: false,
+  },
+  {
+    name: "Standard Banner",
+    price: "$150-200",
+    period: "per issue",
+    description: "Effective mid-newsletter placement",
+    features: [
+      "Placed between content sections",
+      "Link to your website or landing page",
+      "One-line description text",
+      "Banner image (600x150px)",
+    ],
+    popular: false,
+  },
+  {
+    name: "Premium Featured",
+    price: "$250-400",
+    period: "per issue",
+    description: "Maximum visibility at the top of the newsletter",
+    features: [
+      "Top placement above editorial content",
+      "Custom CTA button",
+      "Headline and body text (up to 100 words)",
+      "Featured image (600x300px)",
+    ],
+    popular: true,
+  },
+];
+
+export default function AdvertisePage() {
+  return (
+    <main className="pt-20 lg:pt-24">
+      {/* Hero */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <IllustratedHeading art="condesa">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-foreground leading-tight">
+            Advertise in La Condesa
+          </h1>
+          <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
+            Introduce your business to readers looking for a place to eat, a
+            shop to visit or a weekend plan in the neighborhood.
+          </p>
+        </IllustratedHeading>
+      </section>
+
+      {/* Pricing tiers */}
+      <section className="py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-12 max-w-lg text-center">
+            <h2 className="font-serif text-2xl lg:text-3xl font-semibold text-foreground mb-4">
+              Ad Placement Options
+            </h2>
+            <p className="text-muted-foreground">
+              Choose the format that works best for your business. Ask about
+              availability and reporting when you contact us.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {tiers.map((tier) => (
+              <div
+                key={tier.name}
+                className={`relative rounded-xl border bg-card p-6 ${
+                  tier.popular
+                    ? "border-primary shadow-lg ring-1 ring-primary/20"
+                    : "border-border"
+                }`}
+              >
+                {tier.popular && (
+                  <Badge className="absolute -top-3 left-6 bg-primary text-primary-foreground hover:bg-primary/90">
+                    Premium
+                  </Badge>
+                )}
+                <h3 className="text-lg font-semibold text-foreground mb-1">
+                  {tier.name}
+                </h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {tier.description}
+                </p>
+                <div className="mb-6">
+                  <span className="font-serif text-3xl font-semibold text-foreground">
+                    {tier.price}
+                  </span>
+                  <span className="ml-1 text-sm text-muted-foreground">
+                    {tier.period}
+                  </span>
+                </div>
+                <ul className="space-y-3">
+                  {tier.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-start gap-2.5 text-sm text-muted-foreground"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Ad example mockup */}
+      <section className="bg-secondary border-t border-border py-16 lg:py-24">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="font-serif text-2xl lg:text-3xl font-semibold text-foreground mb-4 text-center">
+            What Your Ad Looks Like
+          </h2>
+          <p className="text-muted-foreground text-center mb-8">
+            Here&apos;s an example of a Premium Featured placement in our
+            newsletter.
+          </p>
+          <div className="rounded-xl border border-border bg-card p-6 max-w-lg mx-auto">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">
+              Sponsored
+            </p>
+            <div className="rounded-lg bg-secondary h-40 mb-4 flex items-center justify-center text-muted-foreground text-sm">
+              Featured image (600x300)
+            </div>
+            <h3 className="font-serif text-xl font-semibold text-foreground mb-2">
+              Experience Authentic Oaxacan Cuisine
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Our new tasting menu celebrates the flavors of Oaxaca with locally
+              sourced ingredients. Available Thursday through Sunday.
+            </p>
+            <div className="inline-flex items-center justify-center rounded-md h-9 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium">
+              Book a Table
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-2xl px-6 py-16 text-center">
+        <h2 className="font-serif text-3xl mb-5">Interested in a placement?</h2>
+        <p className="mb-6">
+          Tell us which format you have in mind and when you’d like it to run.
+        </p>
+        <a className="pill" href="/business#content">
+          Contact the team ↗
+        </a>
+      </section>
+    </main>
+  );
+}

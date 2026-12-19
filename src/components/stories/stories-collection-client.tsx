@@ -40,8 +40,8 @@ export function StoriesCollectionClient({
       <main className="mx-auto max-w-5xl px-6 pb-24 pt-16">
         <IllustratedHeading art="flowers">
           <h1 className="font-serif text-4xl">People of La Condesa</h1>
-          <p className="mt-6 text-muted-foreground">Our first conversations are on the way. In the meantime, explore the latest stories from the neighborhood.</p>
-          <Link href="/blog" className="mt-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Read the journal ↗</Link>
+          <p className="mt-6 text-muted-foreground">Meet Orlando Osorio and Mónica Belot, the editor and writer behind our neighborhood guide. Read their work and get to know the other contributors.</p>
+          <Link href="/team" className="mt-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Meet the team ↗</Link>
         </IllustratedHeading>
       </main>
     );

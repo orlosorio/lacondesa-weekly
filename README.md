@@ -1,6 +1,6 @@
 # La Condesa Weekly
 
-A bilingual Next.js guide to Mexico City. English runs at `/`, Spanish at `/es`. The journal, team and newsletter retain their existing English routes.
+A bilingual Next.js guide to Mexico City. English runs at `/`, Spanish at `/es`. The journal and newsletter retain their English routes. About and Team pages and both lead editors have paired Spanish and English URLs. The two route groups provide the correct document language at build time.
 
 ## Directory and guides
 
@@ -15,11 +15,17 @@ Illustrated covers are local WebPs in `public/images/postales`. Set `art` to the
 
 In `/studio`, use Journal for articles, People for interviews and Lists for additional English guides. Use slugs that are distinct from the bilingual guides. The other content types, authors and site settings remain available.
 
-`/listas`, `/listas/[slug]`, `/equipo`, and `/contacto` redirect permanently to their canonical English routes. The static `/historias` portraits contain different content from the CMS interviews and remain accessible through existing URLs.
+`/listas`, `/listas/[slug]` and `/contacto` redirect to their English routes. `/equipo` redirects to `/es/equipo`. The static `/historias` portraits contain different content from the CMS interviews and remain accessible through existing URLs.
 
 Reading pages have no exit popup, sticky subscription bar, or subscription form inserted into the article body. The Sanity webhook at `/api/revalidate?secret=...` refreshes the home, editorial collections, matching detail pages, and sitemap; it requires `REVALIDATE_SECRET`.
 
 ---
+
+## Search and sharing
+
+- Edit the public biographies in `src/lib/guide/editors.ts`. The original portraits and article credits come from Sanity. Use individual bylines only on credited work.
+- The directory and guide records feed the sitemap, language links, social cards, `/llms.txt` and `/llms-full.txt`. Add new fixed page artwork to `src/lib/guide/cards.ts`. The JPEG route uses the local Libre Caslon Text font under its included OFL license.
+- The source for the browser and home-screen icons is `public/icon.svg`. Run `node scripts/build-icons.mjs` after changing it. Check the sitemap, internal links, metadata and images with `node scripts/check-guide.mjs https://lacondesa.mx` after deployment.
 
 ## 1. Run the site locally
 

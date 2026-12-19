@@ -1,5 +1,6 @@
 /** Check all public sitemap URLs and the server-rendered guide, without executing client scripts. */
 import assert from "node:assert/strict";
+import sharp from "sharp";
 const live = "https://lacondesa.mx";
 const base = new URL(process.argv[2] || "http://127.0.0.1:3000");
 if (
@@ -30,6 +31,7 @@ const paired = new Map();
 const links = new Set();
 const artwork = new Set();
 const titles = new Set();
+const social = new Set();
 const queue = [...urls];
 const failures = [];
 async function check(path) {
@@ -39,20 +41,38 @@ async function check(path) {
   )) {
     artwork.add(url);
   }
-  if (!/^\/(?:business|es(?:\/.*)?|spots(?:\/.*)?|lists(?:\/.*)?)?$/.test(path))
-    return;
-  if (!html.includes('class="guide shell')) return; // Separate template for Sanity contributions.
+  const es = /^\/(es|historias)(\/|$)/.test(path);
+  assert.ok(
+    html.includes(es ? '<html lang="es-MX"' : '<html lang="en"'),
+    "Static language",
+  );
   assert.equal((html.match(/<h1\b/g) || []).length, 1, "H1 count");
-  assert.match(
-    html,
-    /<img\b[^>]*src="\/images\/postales\//,
-    "Missing editorial illustration",
+  const head = html.split("</head>")[0];
+  for (const item of [
+    'rel="manifest"',
+    'rel="apple-touch-icon"',
+    'rel="icon"',
+    'property="og:image:width" content="1200"',
+    'property="og:image:height" content="630"',
+    'property="og:image:alt"',
+    'name="twitter:card" content="summary_large_image"',
+    'name="twitter:image:alt"',
+    'property="og:type"',
+    'property="og:description"',
+    'property="og:title"',
+  ])
+    assert.ok(head.includes(item), "Missing " + item);
+  assert.ok(!head.includes("noindex"), "Noindex URL in sitemap");
+  const image = head.match(/property="og:image" content="([^"]+)"/)?.[1];
+  assert.ok(
+    image && head.includes('name="twitter:image" content="' + image + '"'),
+    "Missing or mismatched social image",
   );
-  assert.match(
-    html,
-    /property="og:image" content="https:\/\/lacondesa\.mx\/images\/postales\//,
-    "Missing social cover",
+  assert.equal(
+    new URL(head.match(/property="og:url" content="([^"]+)"/)?.[1]).href,
+    new URL(path, live).href,
   );
+  if (image.startsWith(live + "/social/")) social.add(new URL(image).pathname);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   assert(title && !titles.has(title), "Missing or duplicate title " + title);
   titles.add(title);
@@ -61,7 +81,7 @@ async function check(path) {
     new URL(html.match(/rel="canonical" href="([^"]+)"/)?.[1]).href,
     new URL(path, live).href,
   );
-  const es = path.startsWith("/es");
+
   const business = es ? "/es/negocios" : "/business";
   if (path === business) {
     assert.ok(html.includes('action="/api/business"'));
@@ -80,7 +100,13 @@ async function check(path) {
   const translations = [
     ...html.matchAll(/rel="alternate" hrefLang="(en|es-MX)" href="([^"]+)"/gi),
   ];
-  assert.equal(translations.length, 2);
+  if (
+    path === "/" ||
+    path.startsWith("/es/") ||
+    path === "/es" ||
+    translations.length
+  )
+    assert.equal(translations.length, 2);
   for (const [, lang, url] of translations) {
     assert.equal(new URL(url).origin, live);
     const other = new URL(url).pathname;
@@ -90,8 +116,13 @@ async function check(path) {
   const scripts = [
     ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
   ];
-  assert.ok(scripts.length);
+  if (translations.length) assert.ok(scripts.length);
   const types = scripts.map(([, json]) => JSON.parse(json)["@type"]);
+  if (/^\/(team|es\/equipo)\/.+/.test(path))
+    assert.ok(types.includes("ProfilePage"), "Missing author schema");
+  if (path === "/about" || path === "/es/nosotros")
+    assert.ok(types.includes("AboutPage"));
+  if (path.startsWith("/blog/")) assert.ok(types.includes("Article"));
   if (/^\/(es\/guias|lists)\/[^/]+$/.test(path)) {
     assert.ok(
       types.includes("Article") && types.includes("ItemList"),
@@ -116,6 +147,62 @@ async function worker(validate) {
   }
 }
 await Promise.all(Array.from({ length: 4 }, () => worker(check)));
+queue.push(...social);
+await Promise.all(
+  Array.from({ length: 4 }, () =>
+    worker(async (path) => {
+      const response = await fetch(new URL(path, base), {
+        signal: AbortSignal.timeout(20000),
+      });
+      assert.equal(response.status, 200);
+      assert.equal(
+        response.headers.get("content-type")?.split(";")[0],
+        "image/jpeg",
+      );
+      const info = await sharp(
+        Buffer.from(await response.arrayBuffer()),
+      ).metadata();
+      assert.deepEqual(
+        [info.format, info.width, info.height],
+        ["jpeg", 1200, 630],
+      );
+    }),
+  ),
+);
+for (const file of ["/llms.txt", "/llms-full.txt"]) {
+  const body = await read(file);
+  assert.ok(
+    body.startsWith("# La Condesa") &&
+      body.includes("Mónica Belot") &&
+      body.includes("Orlando Osorio"),
+  );
+  for (const url of urls.filter(
+    (u) =>
+      u.includes("/guias/") ||
+      u.includes("/lists/") ||
+      (file === "/llms-full.txt" &&
+        (u.startsWith("/spots/") || u.startsWith("/es/lugares/"))),
+  ))
+    assert.ok(
+      body.includes("(" + live + url + ")"),
+      "Missing " + url + " in " + file,
+    );
+}
+const manifest = JSON.parse(await read("/manifest.webmanifest"));
+for (const icon of [
+  ...manifest.icons,
+  { src: "/apple-touch-icon.png", sizes: "180x180" },
+  { src: "/favicon-96x96.png", sizes: "96x96" },
+]) {
+  const data = await fetch(new URL(icon.src, base));
+  const info = await sharp(Buffer.from(await data.arrayBuffer())).metadata();
+  assert.equal(info.width + "x" + info.height, icon.sizes);
+}
+const ico = await fetch(new URL("/favicon.ico", base));
+const bytes = Buffer.from(await ico.arrayBuffer());
+assert.equal(bytes.readUInt16LE(2), 1);
+assert.ok(bytes.readUInt16LE(4) >= 5);
+assert.ok((await read("/robots.txt")).includes(live + "/sitemap.xml"));
 queue.push(...artwork);
 async function checkArt(path) {
   const response = await fetch(new URL(path, base), {
@@ -140,12 +227,13 @@ for (const path of links)
 console.log({
   urls: urls.length,
   artwork: artwork.size,
+  social: social.size,
   bilingual: paired.size,
   internalLinks: links.size,
   failures,
 });
 assert.equal(failures.length, 0);
-assert.ok(paired.size >= 290, "Expected at least 145 bilingual pages");
+assert.ok(paired.size >= 298, "Expected at least 149 bilingual pages");
 
 assert.equal(paired.get("/business"), "/es/negocios");
 assert.ok(

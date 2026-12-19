@@ -1,10 +1,10 @@
 import { IllustratedHeading } from "@/components/guide/illustration";
-import { Fan } from "./landmarks";
+import { Illustration } from "./illustration";
 import Link from "next/link";
 import { getListicles } from "@/sanity/fetch";
 import { guides, listsPath, guidePath, themes } from "@/lib/guide/guides";
 import type { Lang } from "@/lib/guide/places";
-import { Crumbs, Cards, IndexData } from "./shared";
+import { Crumbs, IndexData } from "./shared";
 
 export default async function ListIndex({ lang }: { lang: Lang }) {
   const es = lang === "es";
@@ -40,15 +40,34 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
           </a>
         ))}
       </nav>
-      {Object.entries(themes).map(([id, title]) => (
-        <section className="band" key={id} id={id}>
-          <h2>
-            <Fan />
-            {title[lang]}
-          </h2>
-          <Cards lang={lang} items={guides.filter((g) => g.theme === id)} />
-        </section>
-      ))}
+      {Object.entries(themes).map(([id, title]) => {
+        const list = guides.filter((g) => g.theme === id);
+        return (
+          <section className="topic-row" key={id} id={id}>
+            <div>
+              <h2>{title[lang]}</h2>
+              <Illustration
+                art={list[0].art}
+                className="topic-illustration"
+                priority={false}
+              />
+            </div>
+            <div>
+              {list.map((g) => (
+                <Link
+                  className="guide-card"
+                  href={guidePath(g, lang)}
+                  key={g.slug.en}
+                  prefetch={false}
+                >
+                  <h3>{g.title[lang]}</h3>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })}
       {cms.length > 0 && (
         <section className="band">
           <h2>From our contributors</h2>

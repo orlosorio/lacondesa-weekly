@@ -1,3 +1,5 @@
+import { publisher } from "@/lib/guide/publisher";
+import { Byline, Disclosure } from "./transparency";
 import { Fan, Landmark } from "./landmarks";
 import { pairings } from "@/lib/guide/pairings";
 import type { PlaceId } from "@/lib/guide/places";
@@ -129,6 +131,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
             <Save slug={p.slug} name={p.name} lang={lang} />
           </div>
           <Source p={p} lang={lang} />
+          {key === "curiosa" && <Disclosure lang={lang} />}
         </div>
         <figure className="place-art">
           <Illustration art={art} className="detail-art" />
@@ -211,7 +214,8 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           description: g.intro[lang],
           image: origin + artPath(g.art),
           inLanguage: es ? "es-MX" : "en",
-          author: { "@type": "Organization", name: "La Condesa", url: origin },
+          author: publisher,
+          publisher,
           about: [...new Set(stops.map((p) => areas[p.area].name))].map(
             (name) => ({ "@type": "Place", name: name + ", CDMX" }),
           ),
@@ -227,6 +231,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
             </p>
             <h1>{g.title[lang]}</h1>
             <p className="deck">{g.intro[lang]}</p>
+            <Byline lang={lang} />
             {g.route && (
               <a
                 className="pill route"
@@ -246,6 +251,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
         </header>
         <div className="read">
           <p className="tip">{g.tip[lang]}</p>
+          {g.ids.includes("curiosa") && <Disclosure lang={lang} />}
           <ol>
             {stops.map((p, i) => (
               <li key={p.slug}>

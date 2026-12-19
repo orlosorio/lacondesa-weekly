@@ -26,7 +26,10 @@ export function HomeNavigation({
   pathname: string;
   translations: Record<string, string>;
 }) {
-  const es = pathname === "/es" || pathname.startsWith("/es/");
+  const es =
+    pathname === "/es" ||
+    pathname.startsWith("/es/") ||
+    pathname.startsWith("/historias");
   const home = es ? "/es" : "/";
   const menu = useRef<HTMLDetailsElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -35,7 +38,7 @@ export function HomeNavigation({
   const links = [
     [lists, es ? "Guías" : "Guides"],
     [directory, es ? "Directorio" : "Directory"],
-    [home + "#barrios", es ? "Colonias" : "Neighborhoods"],
+    ["/blog", es ? "Revista" : "Journal"],
   ];
   const navigation = links.map(([href, label]) => (
     <Link
@@ -52,12 +55,6 @@ export function HomeNavigation({
   ));
   const extras = (
     <>
-      <Link
-        href="/blog"
-        aria-current={pathname === "/blog" ? "page" : undefined}
-      >
-        {es ? "Revista" : "Journal"}
-      </Link>
       <Link className="newsletter-nav" href={home + "#newsletter"}>
         {es ? "Boletín" : "Newsletter"}
       </Link>
@@ -113,8 +110,16 @@ export function HomeNavigation({
               }}
             >
               {navigation}
+              <Link href={home + "#barrios"}>
+                {es ? "Colonias" : "Neighborhoods"}
+              </Link>
               {extras}
-              <Link href="/about">{es ? "Nosotros" : "About"}</Link>
+              <Link href={es ? "/es/equipo" : "/team"}>
+                {es ? "Equipo" : "Team"}
+              </Link>
+              <Link href={es ? "/es/nosotros" : "/about"}>
+                {es ? "Nosotros" : "About"}
+              </Link>
             </nav>
           </details>
           {language}

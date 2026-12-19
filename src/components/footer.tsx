@@ -10,14 +10,17 @@ import { CookieBanner } from "./cookie-banner";
 export function Footer() {
   const pathname = usePathname();
   if (pathname.startsWith("/studio")) return null;
-  const es = pathname === "/es" || pathname.startsWith("/es/");
+  const es =
+    pathname === "/es" ||
+    pathname.startsWith("/es/") ||
+    pathname.startsWith("/historias");
   const links = [
     [es ? "/es/lugares" : "/spots", es ? "Directorio" : "Directory"],
     [es ? "/es/guias" : "/lists", es ? "Guías" : "Guides"],
     ["/blog", es ? "Revista" : "Journal"],
-    ["/stories", es ? "Entrevistas" : "People"],
-    ["/about", es ? "Nosotros" : "About"],
-    ["/team", es ? "Equipo" : "Team"],
+    [es ? "/historias" : "/stories", es ? "Historias" : "People"],
+    [es ? "/es/nosotros" : "/about", es ? "Nosotros" : "About"],
+    [es ? "/es/equipo" : "/team", es ? "Equipo" : "Team"],
     [
       es ? "/es/negocios" : "/business",
       es ? "Para negocios" : "For businesses",
@@ -57,6 +60,17 @@ export function Footer() {
       <div className="shell footer-links">
         <div>
           <Brand href={es ? "/es" : "/"} />
+          <p className="footer-editors">
+            <Link
+              href={es ? "/es/equipo/orlando-osorio" : "/team/orlando-osorio"}
+            >
+              Orlando Osorio
+            </Link>{" "}
+            {es ? "y" : "&"}{" "}
+            <Link href={es ? "/es/equipo/monica-belot" : "/team/monica-belot"}>
+              Mónica Belot
+            </Link>
+          </p>
           <Link
             className="footer-location"
             href={

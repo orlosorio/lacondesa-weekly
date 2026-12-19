@@ -1,5 +1,7 @@
+import "./globals.css";
 import Link from "next/link";
 
+export const metadata={title:"Page not found | La Condesa",robots:{index:false}};
 export default function NotFound() {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 py-20 text-center">

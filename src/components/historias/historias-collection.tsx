@@ -160,7 +160,7 @@ function HistoriaCard({
         >
           <Image
             src={src}
-            alt={`Retrato de ${profile.name}`}
+            alt=""
             fill
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             sizes={isFeatured ? "(min-width: 768px) 40vw, 100vw" : "(min-width: 768px) 45vw, 100vw"}

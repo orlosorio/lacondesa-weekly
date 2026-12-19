@@ -3,15 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import type { Lang } from "@/lib/guide/places";
 
 type Story = {
   href: string;
   image: string;
   mobile: string;
-  category: string;
-  district: ReactNode;
+  district: string;
+  neighborhood: string;
+  description: string;
   title: string;
   emphasis: string;
 };
@@ -25,7 +26,7 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
   }
   return (
     <section
-      className="cover-story"
+      className="cover-story shell"
       aria-label={es ? "Guías destacadas" : "Featured guides"}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") move(1);
@@ -50,29 +51,38 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
         start.current = null;
       }}
     >
-      {stories.map((s, i) => (
-        <div className="cover-frame" key={s.href} aria-hidden={i !== current}>
-          <picture>
-            <source media="(max-width: 600px)" srcSet={s.mobile} />
-            <Image
-              src={s.image}
-              alt=""
-              fill
-              loading={i === 0 ? "eager" : "lazy"}
-              unoptimized
-              fetchPriority={i === 0 ? "high" : "low"}
-            />
-          </picture>
-        </div>
-      ))}
-      <div className="cover-layout shell">
-        {stories[current].district}
+      <Link
+        className="cover-art"
+        href={stories[current].href}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        {stories.map((s, i) => (
+          <div className="cover-frame" key={s.href} aria-hidden={i !== current}>
+            <picture>
+              <source media="(max-width: 600px)" srcSet={s.mobile} />
+              <Image
+                src={s.image}
+                alt=""
+                fill
+                loading={i === 0 ? "eager" : "lazy"}
+                unoptimized
+                fetchPriority={i === 0 ? "high" : "low"}
+              />
+            </picture>
+          </div>
+        ))}
+      </Link>
+      <div className="cover-layout">
         <div aria-live="polite" aria-atomic className="cover-copy">
+          <Link href={stories[current].neighborhood} className="cover-location">
+            {stories[current].district}
+          </Link>
           <Link href={stories[current].href} className="feature-link">
-            <p className="kicker">{stories[current].category}</p>
             <h2>
               {stories[current].title} <em>{stories[current].emphasis}</em>
             </h2>
+            <p className="deck">{stories[current].description}</p>
             <span>
               {es ? "Leer la guía" : "Read the guide"}
               <ArrowRight size={20} strokeWidth={1.4} />
@@ -80,13 +90,6 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
           </Link>
         </div>
         <div className="issue-controls">
-          <span>{String(current + 1).padStart(2, "0")}</span>
-          <span className="issue-progress" aria-hidden>
-            <span
-              style={{ width: ((current + 1) / stories.length) * 100 + "%" }}
-            />
-          </span>
-          <span>{String(stories.length).padStart(2, "0")}</span>
           <button
             type="button"
             onClick={() => move(-1)}
@@ -94,6 +97,9 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
           >
             <ArrowLeft strokeWidth={1.4} />
           </button>
+          <span>
+            {current + 1} / {stories.length}
+          </span>
           <button
             type="button"
             onClick={() => move(1)}

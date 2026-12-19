@@ -17,9 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     client.fetch<{ slug: string }[]>(allHistoriaSlugsQuery).catch(() => []),
   ]);
   const editorial = [
-    "/about",
     "/blog",
-    "/team",
     "/contact",
     "/subscribe",
     "/advertise",
