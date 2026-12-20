@@ -1,3 +1,4 @@
+import { districtPhotos, photos } from "@/lib/guide/photos";
 import { areaArt } from "@/lib/guide/art";
 import { IllustratedHeading } from "@/components/guide/illustration";
 import {
@@ -50,6 +51,7 @@ export default async function Directory({
   const es = lang === "es";
   const title = es ? "Directorio" : "Directory";
   const leadArt = area ? areaArt[area] : "popo";
+  const photo = area ? districtPhotos[area] : photos.turquesa;
   const subset = allPlaces.filter((p) => !area || p.area === area);
   const rows: Row[] = subset.map((p) => ({
     name: p.name,
@@ -118,7 +120,7 @@ export default async function Directory({
             : [[title, directoryPath(lang)]]
         }
       />
-      <IllustratedHeading art={leadArt}>
+      <IllustratedHeading art={leadArt} scene={photo && { photo, lang }}>
         <h1>
           {area
             ? areas[area].name

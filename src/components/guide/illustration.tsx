@@ -1,3 +1,6 @@
+import type { Lang } from "@/lib/guide/places";
+import type { Photo } from "@/lib/guide/photos";
+import { Photograph } from "./photo";
 import Image from "next/image";
 import { artPath } from "@/lib/guide/art";
 
@@ -26,14 +29,20 @@ export function Illustration({
 export function IllustratedHeading({
   art,
   children,
+  scene,
 }: {
+  scene?: { photo: Photo; lang: Lang };
   art: string;
   children: React.ReactNode;
 }) {
   return (
     <header className="district-heading">
       <div>{children}</div>
-      <Illustration art={art} />
+      {scene ? (
+        <Photograph {...scene} className="heading-photo" priority />
+      ) : (
+        <Illustration art={art} />
+      )}
     </header>
   );
 }

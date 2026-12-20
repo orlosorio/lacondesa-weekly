@@ -1,3 +1,5 @@
+import { guidePhotos } from "@/lib/guide/photos";
+import { PhotoImage } from "./photo";
 import { Fan } from "./landmarks";
 import { areaArt } from "@/lib/guide/art";
 import { Illustration } from "./illustration";
@@ -95,28 +97,35 @@ export function Cards({
 }) {
   return (
     <div className="guide-grid">
-      {items.map((g) => (
-        <Link
-          className="guide-card"
-          href={guidePath(g, lang)}
-          key={g.slug.en}
-          prefetch={false}
-        >
-          <div className="cover">
-            <Illustration
-              className="card-art"
-              art={g.art === leadArt ? "notes" : g.art}
-              priority={false}
-            />
-          </div>
-          <p className="kicker">
-            {themes[g.theme][lang]}
-            <span /> {g.ids.length} {lang === "es" ? "lugares" : "places"}
-          </p>
-          <h3>{g.title[lang]}</h3>
-          {summaries && <p className="summary">{g.intro[lang]}</p>}
-        </Link>
-      ))}
+      {items.map((g) => {
+        const photo = g.art === leadArt ? undefined : guidePhotos[g.art];
+        return (
+          <Link
+            className="guide-card"
+            href={guidePath(g, lang)}
+            key={g.slug.en}
+            prefetch={false}
+          >
+            <div className="cover">
+              {photo ? (
+                <PhotoImage photo={photo} lang={lang} className="card-art" />
+              ) : (
+                <Illustration
+                  className="card-art"
+                  art={g.art === leadArt ? "notes" : g.art}
+                  priority={false}
+                />
+              )}
+            </div>
+            <p className="kicker">
+              {themes[g.theme][lang]}
+              <span /> {g.ids.length} {lang === "es" ? "lugares" : "places"}
+            </p>
+            <h3>{g.title[lang]}</h3>
+            {summaries && <p className="summary">{g.intro[lang]}</p>}
+          </Link>
+        );
+      })}
     </div>
   );
 }

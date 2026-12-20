@@ -71,8 +71,8 @@ export default function About({ lang }: { lang: Lang }) {
             </p>
             <p>
               {es
-                ? "Usamos herramientas de inteligencia artificial para investigar, redactar, traducir e ilustrar la guía. Las ilustraciones recrean escenas de barrio. Los interiores, los platillos y las personas pueden ser imaginarios."
-                : "We use AI tools for research, writing, translation and illustration. Our illustrations interpret neighborhood scenes. Interiors, dishes and people may be imagined."}
+                ? "Usamos herramientas de inteligencia artificial para investigar, redactar, traducir e ilustrar la guía. Las ilustraciones recrean escenas de barrio y pueden incluir detalles imaginarios. Las fotografías de esta serie tienen crédito y enlace al original en las guías y fichas. En los pies de foto indicamos el lugar con la precisión que permite la fuente."
+                : "We use AI tools for research, writing, translation and illustration. Our illustrations interpret neighborhood scenes and may include imagined details. In our guides and listings, photographs in this series link to the photographer’s original. Captions identify the location as precisely as the source allows."}
             </p>
             <Link href={es ? "/es/guias" : "/lists"}>
               {es ? "Explora las guías" : "Explore the guides"} ↗

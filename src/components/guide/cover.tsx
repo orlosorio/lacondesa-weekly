@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { Credit, PhotoImage } from "./photo";
+import type { Photo } from "@/lib/guide/photos";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
@@ -8,8 +9,7 @@ import type { Lang } from "@/lib/guide/places";
 
 type Story = {
   href: string;
-  image: string;
-  mobile: string;
+  photo: Photo;
   district: string;
   neighborhood: string;
   description: string;
@@ -51,35 +51,27 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
         start.current = null;
       }}
     >
-      <Link
-        className="cover-art"
-        href={stories[current].href}
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        {stories.map((s, i) => (
-          <div className="cover-frame" key={s.href} aria-hidden={i !== current}>
-            <picture>
-              <source media="(max-width: 600px)" srcSet={s.mobile} />
-              <Image
-                src={s.image}
-                alt=""
-                fill
-                loading={i === 0 ? "eager" : "lazy"}
-                unoptimized
-                fetchPriority={i === 0 ? "high" : "low"}
-              />
-            </picture>
-          </div>
-        ))}
-      </Link>
+      <figure className="cover-figure">
+        <Link className="cover-art" href={stories[current].href} tabIndex={-1}>
+          {stories.map((s, i) => (
+            <div
+              className="cover-frame"
+              key={s.href}
+              aria-hidden={i !== current}
+            >
+              <PhotoImage photo={s.photo} lang={lang} priority={i === 0} />
+            </div>
+          ))}
+        </Link>
+        <Credit photo={stories[current].photo} lang={lang} />
+      </figure>
       <div className="cover-layout">
         <div aria-live="polite" aria-atomic className="cover-copy">
           <Link href={stories[current].neighborhood} className="cover-location">
             {stories[current].district}
           </Link>
           <Link href={stories[current].href} className="feature-link">
-            <h2>
+            <h2 key={stories[current].href}>
               {stories[current].title} <em>{stories[current].emphasis}</em>
             </h2>
             <p className="deck">{stories[current].description}</p>

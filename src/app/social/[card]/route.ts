@@ -62,10 +62,15 @@ export async function GET(
   const { card } = await params;
   const item = socialCards.get(card);
   if (!item) return new Response(null, { status: 404 });
+  const image = item.photo
+    ? sharp(join(assets, "images/fotos", item.photo.file + ".webp"))
+    : sharp(join(assets, "images/postales", item.art + ".webp"));
   const [brand, scene, title, section, domain] = await Promise.all([
     readFile(join(assets, "brand.svg"), "utf8"),
-    sharp(join(assets, "images/postales", item.art + ".webp"))
-      .resize(580, 630, { position: "centre" })
+    image
+      .resize(580, 630, {
+        position: item.photo && item.photo.focus > 80 ? "south" : "centre",
+      })
       .png()
       .toBuffer(),
     type(

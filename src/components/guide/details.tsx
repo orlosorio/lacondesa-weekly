@@ -1,3 +1,5 @@
+import { Photograph } from "./photo";
+import { locationPhotos, guidePhotos, photoSrc } from "@/lib/guide/photos";
 import { publisher } from "@/lib/guide/publisher";
 import { Byline, Disclosure } from "./transparency";
 import { Fan, Landmark } from "./landmarks";
@@ -72,6 +74,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
   const es = lang === "es";
   const key = (Object.keys(places) as PlaceId[]).find((k) => places[k] === p)!;
   const pairing = pairings[key];
+  const photo = locationPhotos[key];
   const { art, subject } = placeArt(p);
   const other = places[pairing.id];
   const score = (g: Guide) =>
@@ -98,6 +101,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           url: origin + placePath(p, lang),
           description: p.note[lang],
           hasMap: mapUrl(p),
+          image: photo && origin + photoSrc(photo),
           address: {
             "@type": "PostalAddress",
             streetAddress: p.address,
@@ -133,19 +137,28 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           <Source p={p} lang={lang} />
           {key === "curiosa" && <Disclosure lang={lang} />}
         </div>
-        <figure className="place-art">
-          <Illustration art={art} className="detail-art" />
-          <figcaption>
-            {subject === "vignette"
-              ? es
-                ? "Escena de barrio"
-                : "Neighborhood vignette"
-              : (es ? "Postal de " : "Postcard from ") +
-                (subject === "landmark" ? p.name : areas[p.area].name)}
-            <span aria-hidden> · </span>
-            {es ? "Ilustración de La Condesa" : "Illustration by La Condesa"}
-          </figcaption>
-        </figure>
+        {photo ? (
+          <Photograph
+            priority
+            photo={photo}
+            lang={lang}
+            className="lead-photo"
+          />
+        ) : (
+          <figure className="place-art">
+            <Illustration art={art} className="detail-art" />
+            <figcaption>
+              {subject === "vignette"
+                ? es
+                  ? "Escena de barrio"
+                  : "Neighborhood vignette"
+                : (es ? "Postal de " : "Postcard from ") +
+                  (subject === "landmark" ? p.name : areas[p.area].name)}
+              <span aria-hidden> · </span>
+              {es ? "Ilustración de La Condesa" : "Illustration by La Condesa"}
+            </figcaption>
+          </figure>
+        )}
       </div>
       <aside className="pairing">
         <Landmark area={p.area} />
@@ -189,6 +202,12 @@ function directions(stops: Place[]) {
 export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
   const es = lang === "es";
   const stops = g.ids.map((id) => places[id]);
+  const lead = guidePhotos[g.art];
+  // One documentary insert per guide. Never repeat the opening photograph.
+  const insetIndex = g.ids.findIndex(
+    (id, i) => i > 0 && locationPhotos[id] && locationPhotos[id] !== lead,
+  );
+  const inset = locationPhotos[g.ids[insetIndex]];
   const others = guides.filter((other) => other !== g);
   const score = (other: Guide) =>
     Number(other.theme === g.theme) +
@@ -212,7 +231,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
           mainEntityOfPage: origin + guidePath(g, lang),
           headline: g.title[lang],
           description: g.intro[lang],
-          image: origin + artPath(g.art),
+          image: origin + (lead ? photoSrc(lead) : artPath(g.art)),
           inLanguage: es ? "es-MX" : "en",
           author: publisher,
           publisher,
@@ -247,7 +266,16 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
               </a>
             )}
           </div>
-          <Illustration className="detail-art" art={g.art} />
+          {lead ? (
+            <Photograph
+              priority
+              photo={lead}
+              lang={lang}
+              className="lead-photo"
+            />
+          ) : (
+            <Illustration className="detail-art" art={g.art} />
+          )}
         </header>
         <div className="read">
           <p className="tip">{g.tip[lang]}</p>
@@ -278,6 +306,13 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
                   <Source p={p} lang={lang} />
                 </div>
                 <Save slug={p.slug} name={p.name} lang={lang} />
+                {i === insetIndex && inset && (
+                  <Photograph
+                    photo={inset}
+                    lang={lang}
+                    className="stop-photo"
+                  />
+                )}
               </li>
             ))}
           </ol>

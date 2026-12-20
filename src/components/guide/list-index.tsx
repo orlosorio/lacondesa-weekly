@@ -1,3 +1,5 @@
+import { photos, type Photo } from "@/lib/guide/photos";
+import { PhotoImage } from "./photo";
 import { IllustratedHeading } from "@/components/guide/illustration";
 import { Illustration } from "./illustration";
 import Link from "next/link";
@@ -6,6 +8,14 @@ import { guides, listsPath, guidePath, themes } from "@/lib/guide/guides";
 import type { Lang } from "@/lib/guide/places";
 import { Crumbs, IndexData } from "./shared";
 
+const topics: Partial<Record<keyof typeof themes, Photo>> = {
+  coffee: photos.cafe,
+  walk: photos.moto,
+  food: photos.rosetta,
+  shopping: photos.chiles,
+  stay: photos.ventana,
+  local: photos.perros,
+};
 export default async function ListIndex({ lang }: { lang: Lang }) {
   const es = lang === "es";
   const cms = es
@@ -41,16 +51,25 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
         ))}
       </nav>
       {Object.entries(themes).map(([id, title]) => {
+        const photo = topics[id as keyof typeof themes];
         const list = guides.filter((g) => g.theme === id);
         return (
           <section className="topic-row" key={id} id={id}>
             <div>
               <h2>{title[lang]}</h2>
-              <Illustration
-                art={list[0].art}
-                className="topic-illustration"
-                priority={false}
-              />
+              {photo ? (
+                <PhotoImage
+                  photo={photo}
+                  lang={lang}
+                  className="topic-illustration"
+                />
+              ) : (
+                <Illustration
+                  art={list[0].art}
+                  className="topic-illustration"
+                  priority={false}
+                />
+              )}
             </div>
             <div>
               {list.map((g) => (

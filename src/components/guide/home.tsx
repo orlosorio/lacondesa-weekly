@@ -1,6 +1,6 @@
 import { publication } from "@/lib/guide/publisher";
-import { Illustration } from "./illustration";
-import { artPath } from "@/lib/guide/art";
+import { Photograph } from "./photo";
+import { photos } from "@/lib/guide/photos";
 import { Cover } from "./cover";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -20,42 +20,43 @@ export default function GuideHome({ lang }: { lang: Lang }) {
   const features = (
     [
       {
-        art: "walk",
-        area: "hipodromo",
-        description: es
-          ? "Sigue la curva del antiguo hipódromo entre jacarandas, pequeñas plazas y una parada para comer."
-          : "Follow the old racetrack past jacarandas and small plazas, with a stop for lunch along the way.",
-        title: es ? "Una vuelta por" : "A walk along",
-        emphasis: "Avenida Ámsterdam",
-      },
-      {
-        art: "patio",
+        art: "cruce",
+        photo: photos.turquesa,
         area: "condesa",
         description: es
-          ? "Cuatro mesas para pedir al centro y dejar que la comida se alargue hasta la tarde."
-          : "Four tables to share a few plates and let lunch stretch into the afternoon.",
-        title: es ? "La hora de" : "A long lunch",
-        emphasis: es ? "la sobremesa" : "in Condesa",
+          ? "Del Parque España a los estantes de Casa Bosques. Cinco paradas a pie y una mesa para comer en Durango."
+          : "From the shade of Parque España to the bookshelves of Casa Bosques. Five stops on foot, with lunch on Durango.",
+        title: es ? "De la Condesa" : "From Condesa",
+        emphasis: es ? "a la Roma" : "to Roma Norte",
       },
       {
-        art: "bar",
+        art: "comedor",
+        photo: photos.maximo,
         area: "roma-norte",
         description: es
-          ? "De una barra íntima en la Condesa a los cocteles de la Casa de las Brujas en la Roma."
-          : "From a small bar in Condesa to cocktails at the Casa de las Brujas in Roma Norte.",
-        title: es ? "La última copa" : "After dark",
-        emphasis: es ? "en el barrio" : "in the neighborhood",
+          ? "Pasta en Rosetta, pescado al centro en Contramar y en Máximo, lo que trajo el mercado esa mañana."
+          : "Handmade pasta at Rosetta, a whole fish to share at Contramar and the morning’s market finds at Máximo.",
+        title: es ? "Cinco mesas" : "Five tables",
+        emphasis: es ? "en la Roma" : "in Roma Norte",
+      },
+      {
+        art: "angel",
+        photo: photos.cruce,
+        area: "reforma",
+        description: es
+          ? "Cuatro paradas por Paseo de la Reforma, de la columna de la Independencia al mirador del Castillo."
+          : "Four stops along Paseo de la Reforma, from the Independence monument to the view from the castle.",
+        title: es ? "Del Ángel" : "From the Ángel",
+        emphasis: es ? "a Chapultepec" : "to Chapultepec",
       },
     ] as const
   ).map(({ art, area, ...story }) => ({
     ...story,
     href: guidePath(guides.find((g) => g.art === art)!, lang),
-    image: artPath(art),
-    mobile: artPath(art + "-mobile"),
     district: areas[area].name,
     neighborhood: areaPath(area, lang),
   }));
-  const selection = ["comedor", "estancia", "cruce"].map(
+  const selection = ["coffee", "tacos", "walk"].map(
     (art) => guides.find((g) => g.art === art)!,
   );
   return (
@@ -103,12 +104,11 @@ export default function GuideHome({ lang }: { lang: Lang }) {
             ))}
           </div>
         </div>
-        <Link
-          href={directoryPath(lang)}
-          aria-label={es ? "Abrir directorio" : "Browse the directory"}
-        >
-          <Illustration art="roma" className="district-view" priority={false} />
-        </Link>
+        <Photograph
+          photo={photos.ventana}
+          lang={lang}
+          className="district-photo"
+        />
       </section>
       <section className="signup" id="newsletter">
         <div>

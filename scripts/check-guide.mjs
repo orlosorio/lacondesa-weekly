@@ -37,9 +37,20 @@ const failures = [];
 async function check(path) {
   const html = await read(path);
   for (const [, url] of html.matchAll(
-    /<(?:img|source|meta)\b[^>]*?(?:src(?:Set)?|content)="(?:https:\/\/lacondesa\.mx)?(\/images\/postales\/[a-z-]+\.webp)"/gi,
+    /<(?:img|source|meta)\b[^>]*?(?:src(?:Set)?|content)="(?:https:\/\/lacondesa\.mx)?(\/images\/(?:postales|fotos)\/[a-z-]+\.webp)"/gi,
   )) {
     artwork.add(url);
+  }
+  if (path === "/es" || path === "/") {
+    assert.equal((html.match(/class="cover-frame"/g) || []).length, 3);
+    assert.ok(
+      html.includes("/images/fotos/") && html.includes('class="photo-credit"'),
+    );
+  }
+  for (const [, tag] of html.matchAll(
+    /(<img\b[^>]+src="\/images\/fotos\/[^>]+>)/g,
+  )) {
+    assert.match(tag, /alt="[^"]+"/, "Missing photo description");
   }
   const es = /^\/(es|historias)(\/|$)/.test(path);
   assert.ok(

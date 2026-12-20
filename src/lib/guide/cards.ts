@@ -1,11 +1,19 @@
 import { editors, authorPath } from "./editors";
 import { HISTORIAS } from "../historias-data";
-import { areas, areaKeys, categories, allPlaces } from "./places";
+import { areas, areaKeys, categories, places, type PlaceId } from "./places";
 import { guides, guidePath, placePath } from "./guides";
 import { areaPath } from "./paths";
 import { areaArt, placeArt } from "./art";
 
-export type Card = { title: string; art: string; label: string };
+import {
+  districtPhotos,
+  guidePhotos,
+  locationPhotos,
+  photos,
+  type Photo,
+} from "./photos";
+
+export type Card = { title: string; art: string; label: string; photo?: Photo };
 export function filename(path: string) {
   return (
     (path === "/" ? "cover" : path.slice(1).replaceAll("/", "--")) + ".jpg"
@@ -19,27 +27,30 @@ function add(
   title: string,
   art: string,
   label = "Ciudad de México",
+  photo?: Photo,
 ) {
-  socialCards.set(filename(path), { title, art, label });
+  socialCards.set(filename(path), { title, art, label, photo });
 }
 add(
   "/",
   "A neighborhood guide to Mexico City",
   "share",
   "Condesa · Roma · Reforma",
+  photos.turquesa,
 );
 add(
   "/es",
   "Una guía de barrio para explorar la CDMX",
   "share",
   "Condesa · Roma · Reforma",
+  photos.turquesa,
 );
 add("/business", "For local businesses", "negocios");
 add("/es/negocios", "Tu negocio en La Condesa", "negocios");
 add("/lists", "Neighborhood guides", "notes");
 add("/es/guias", "Guías de barrio", "notes");
-add("/spots", "Local directory", "popo");
-add("/es/lugares", "Directorio local", "popo");
+add("/spots", "Local directory", "popo", undefined, photos.turquesa);
+add("/es/lugares", "Directorio local", "popo", undefined, photos.turquesa);
 add("/team", "The people behind La Condesa", "cafeteria");
 add("/es/equipo", "El equipo detrás de La Condesa", "cafeteria");
 add("/about", "About La Condesa", "park");
@@ -90,14 +101,24 @@ for (const lang of ["en", "es"] as const) {
       guide.title[lang],
       guide.art,
       lang === "es" ? "Guías de barrio" : "Neighborhood guides",
+      guidePhotos[guide.art],
     );
   for (const area of areaKeys)
-    add(areaPath(area, lang), areas[area].name, areaArt[area]);
-  for (const place of allPlaces)
+    add(
+      areaPath(area, lang),
+      areas[area].name,
+      areaArt[area],
+      undefined,
+      districtPhotos[area],
+    );
+  for (const id of Object.keys(places) as PlaceId[]) {
+    const place = places[id];
     add(
       placePath(place, lang),
       place.name,
       placeArt(place).art,
       categories[place.category][lang] + " · " + areas[place.area].name,
+      locationPhotos[id],
     );
+  }
 }
