@@ -1,4 +1,4 @@
-import { photos, type Photo } from "@/lib/guide/photos";
+import { guidePhotos, photos, type Photo } from "@/lib/guide/photos";
 import { PhotoImage } from "./photo";
 import { IllustratedHeading } from "@/components/guide/illustration";
 import { Illustration } from "./illustration";
@@ -10,6 +10,8 @@ import { Crumbs, IndexData } from "./shared";
 
 const topics: Partial<Record<keyof typeof themes, Photo>> = {
   coffee: photos.cafe,
+  culture: guidePhotos.teatro,
+  night: guidePhotos.bar,
   walk: photos.moto,
   food: photos.rosetta,
   shopping: photos.chiles,

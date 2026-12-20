@@ -71,8 +71,8 @@ export default function About({ lang }: { lang: Lang }) {
             </p>
             <p>
               {es
-                ? "Usamos herramientas de inteligencia artificial para investigar, redactar, traducir e ilustrar la guía. Las ilustraciones recrean escenas de barrio y pueden incluir detalles imaginarios. Las fotografías de esta serie tienen crédito y enlace al original en las guías y fichas. En los pies de foto indicamos el lugar con la precisión que permite la fuente."
-                : "We use AI tools for research, writing, translation and illustration. Our illustrations interpret neighborhood scenes and may include imagined details. In our guides and listings, photographs in this series link to the photographer’s original. Captions identify the location as precisely as the source allows."}
+                ? "Usamos herramientas de inteligencia artificial para investigar, redactar, traducir e ilustrar la guía. Las ilustraciones recrean escenas de barrio y pueden incluir detalles imaginarios. Los pies de foto identifican la fuente y, cuando se conoce, el año de la toma. «Por la zona» señala una escena de la colonia. Puede mostrar una calle, una plaza u otro edificio cercano. Las imágenes de referencia ilustran el tema de una guía. Las fotografías se optimizan para pantalla y los recortes conservan la licencia indicada."
+                : "We use AI tools for research, writing, translation and illustration. Our illustrations interpret neighborhood scenes and may include imagined details. Captions link to the source and include the year when known. “In the neighborhood” marks a local street, square or other nearby building. Illustrative photographs show the subject of a guide. We optimize images for screens and publish crops under the license shown."}
             </p>
             <Link href={es ? "/es/guias" : "/lists"}>
               {es ? "Explora las guías" : "Explore the guides"} ↗

@@ -29,7 +29,13 @@ function add(
   label = "Ciudad de México",
   photo?: Photo,
 ) {
-  socialCards.set(filename(path), { title, art, label, photo });
+  // Standalone share images have no caption for Creative Commons attribution.
+  socialCards.set(filename(path), {
+    title,
+    art,
+    label,
+    photo: photo?.licenseUrl ? undefined : photo,
+  });
 }
 add(
   "/",

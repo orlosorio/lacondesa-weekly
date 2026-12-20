@@ -32,6 +32,8 @@ const links = new Set();
 const artwork = new Set();
 const titles = new Set();
 const social = new Set();
+const covers = { guides: new Set(), places: new Set() };
+let neighborhoodViews = 0;
 const queue = [...urls];
 const failures = [];
 async function check(path) {
@@ -129,12 +131,53 @@ async function check(path) {
   ];
   if (translations.length) assert.ok(scripts.length);
   const types = scripts.map(([, json]) => JSON.parse(json)["@type"]);
+  const guide = /^\/(es\/guias|lists)\/[^/]+$/.test(path);
+  const listing = /^\/(es\/lugares|spots)\/[^/]+\/[^/]+$/.test(path);
+  if ((guide || listing) && translations.length) {
+    const lead = html.match(
+      /<figure class="lead-photo">[\s\S]*?<\/figure>/,
+    )?.[0];
+    assert.ok(lead, "Missing lead photograph");
+    const src = lead.match(
+      /<img [^>]*src="(\/images\/fotos\/[a-z-]+\.webp)"/,
+    )?.[1];
+    assert.ok(
+      src && lead.includes(src.replace(".webp", "-sm.webp")),
+      "Missing responsive photograph",
+    );
+    assert.match(lead, /<figcaption class="photo-credit">.*?href="https:\/\//s);
+    if (lead.includes("CC BY"))
+      assert.ok(lead.includes("https://creativecommons.org/licenses/"));
+    if (es) covers[guide ? "guides" : "places"].add(src);
+    if (guide) {
+      const inset = html.match(
+        /<figure class="stop-photo">[\s\S]*?<\/figure>/,
+      )?.[0];
+      assert.ok(
+        inset && !inset.includes(src),
+        "Expected a different second photograph",
+      );
+    }
+    if (listing) {
+      const context = lead.includes(es ? "Por la zona" : "In the neighborhood");
+      const place = scripts
+        .map(([, json]) => JSON.parse(json))
+        .find((node) => node["@type"] === "Place");
+      assert.ok(place, "Missing place schema");
+      assert.equal(
+        place.image,
+        context ? undefined : live + src,
+        "Only use documented location photos in Place schema",
+      );
+      if (es && context) neighborhoodViews++;
+    }
+  }
   if (/^\/(team|es\/equipo)\/.+/.test(path))
     assert.ok(types.includes("ProfilePage"), "Missing author schema");
   if (path === "/about" || path === "/es/nosotros")
     assert.ok(types.includes("AboutPage"));
   if (path.startsWith("/blog/")) assert.ok(types.includes("Article"));
-  if (/^\/(es\/guias|lists)\/[^/]+$/.test(path)) {
+  if (guide) {
     assert.ok(
       types.includes("Article") && types.includes("ItemList"),
       "Guide structured data",
@@ -142,7 +185,7 @@ async function check(path) {
   }
   for (const [, href] of html.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g))
     links.add(new URL(href, live).pathname);
-  if (/^\/(es\/lugares|spots)\/[^/]+\/[^/]+$/.test(path)) {
+  if (listing) {
     assert.ok(html.includes("www.google.com/maps/search/"));
     assert.ok(html.includes(es ? "Fuente" : "Source"));
   }
@@ -238,12 +281,16 @@ for (const path of links)
 console.log({
   urls: urls.length,
   artwork: artwork.size,
+  guideCovers: covers.guides.size,
+  placeCovers: covers.places.size,
+  neighborhoodViews,
   social: social.size,
   bilingual: paired.size,
   internalLinks: links.size,
   failures,
 });
 assert.equal(failures.length, 0);
+assert.ok(covers.guides.size >= 40 && covers.places.size >= 95);
 assert.ok(paired.size >= 298, "Expected at least 149 bilingual pages");
 
 assert.equal(paired.get("/business"), "/es/negocios");

@@ -1,5 +1,10 @@
 import { Photograph } from "./photo";
-import { locationPhotos, guidePhotos, photoSrc } from "@/lib/guide/photos";
+import {
+  locationPhotos,
+  neighborhoodPhotos,
+  guidePhotos,
+  photoSrc,
+} from "@/lib/guide/photos";
 import { publisher } from "@/lib/guide/publisher";
 import { Byline, Disclosure } from "./transparency";
 import { Fan, Landmark } from "./landmarks";
@@ -75,6 +80,7 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
   const key = (Object.keys(places) as PlaceId[]).find((k) => places[k] === p)!;
   const pairing = pairings[key];
   const photo = locationPhotos[key];
+  const scene = photo ?? neighborhoodPhotos[key];
   const { art, subject } = placeArt(p);
   const other = places[pairing.id];
   const score = (g: Guide) =>
@@ -137,10 +143,11 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           <Source p={p} lang={lang} />
           {key === "curiosa" && <Disclosure lang={lang} />}
         </div>
-        {photo ? (
+        {scene ? (
           <Photograph
             priority
-            photo={photo}
+            photo={scene}
+            neighborhood={!photo}
             lang={lang}
             className="lead-photo"
           />
@@ -203,11 +210,20 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
   const es = lang === "es";
   const stops = g.ids.map((id) => places[id]);
   const lead = guidePhotos[g.art];
-  // One documentary insert per guide. Never repeat the opening photograph.
-  const insetIndex = g.ids.findIndex(
+  // Prefer a documented stop. Use a captioned street scene if none is available.
+  const stopIndex = g.ids.findIndex(
     (id, i) => i > 0 && locationPhotos[id] && locationPhotos[id] !== lead,
   );
-  const inset = locationPhotos[g.ids[insetIndex]];
+  const insetIndex =
+    stopIndex >= 0
+      ? stopIndex
+      : g.ids.findIndex(
+          (id, i) =>
+            i > 0 && neighborhoodPhotos[id] && neighborhoodPhotos[id] !== lead,
+        );
+  const inset = (stopIndex >= 0 ? locationPhotos : neighborhoodPhotos)[
+    g.ids[insetIndex]
+  ];
   const others = guides.filter((other) => other !== g);
   const score = (other: Guide) =>
     Number(other.theme === g.theme) +
@@ -309,6 +325,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
                 {i === insetIndex && inset && (
                   <Photograph
                     photo={inset}
+                    neighborhood={stopIndex < 0}
                     lang={lang}
                     className="stop-photo"
                   />
