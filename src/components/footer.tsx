@@ -28,7 +28,7 @@ export function Footer() {
     ["/contact", es ? "Contacto" : "Contact"],
     ["/subscribe", es ? "Boletín" : "Newsletter"],
     ["/terms", es ? "Términos" : "Terms"],
-    ["https://instagram.com/lacondesaweekly", "Instagram"],
+    ["https://www.instagram.com/lacondesa__mx/", "Instagram"],
   ];
   return (
     <footer className="site-foot" lang={es ? "es" : "en"}>
