@@ -1,3 +1,4 @@
+import { IndexData } from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 import { HistoriasCollection } from "@/components/historias/historias-collection";
@@ -11,5 +12,19 @@ export const metadata = meta(
 );
 
 export default function HistoriasPage() {
-  return <HistoriasCollection profiles={HISTORIAS} />;
+  return (
+    <>
+      <IndexData
+        path="/historias"
+        name="Historias de La Condesa"
+        lang="es"
+        collection
+        items={HISTORIAS.map((h) => ({
+          name: h.name,
+          href: "/historias/" + h.slug,
+        }))}
+      />
+      <HistoriasCollection profiles={HISTORIAS} />
+    </>
+  );
 }

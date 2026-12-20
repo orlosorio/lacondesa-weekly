@@ -1,5 +1,6 @@
 "use client";
 
+import { Updated } from "./guide/updated";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,7 +10,7 @@ export interface DisplayArticle {
   title: string;
   excerpt: string;
   category: string;
-  date: string;
+  date?: string;
   image: string;
 }
 
@@ -70,11 +71,11 @@ export function BlogPageContent({ articles }: BlogPageContentProps) {
               />
             </div>
             <div className="mt-5">
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
                 <span className="kicker">{article.category}</span>
                 {article.date && (
                   <span className="text-xs text-muted-foreground">
-                    {article.date}
+                    <Updated lang="en" date={article.date} compact />
                   </span>
                 )}
               </div>

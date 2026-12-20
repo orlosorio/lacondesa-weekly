@@ -38,6 +38,7 @@ function formatDate(dateStr: string): string {
 
 // Sanity returns image objects; we need to handle both formats
 export interface SanityArticle {
+  _updatedAt?: string;
   _id: string;
   title: string;
   slug: string;
@@ -397,6 +398,7 @@ export interface SanityListicleEntry {
 }
 
 export interface SanityListicle {
+  _updatedAt?: string;
   _id: string;
   title: string;
   slug: string;
@@ -410,6 +412,7 @@ export interface SanityListicle {
 }
 
 export interface SanityListicleCard {
+  _updatedAt?: string;
   _id: string;
   title: string;
   slug: string;
@@ -426,12 +429,16 @@ export async function getListicleBySlug(slug: string): Promise<SanityListicle | 
   } catch { return null; }
 }
 
-export async function getListicleSlugs(): Promise<string[]> {
+export async function getListicleDates() {
   if (!isSanityConfigured()) return [];
   try {
-    const slugs = await client.fetch<{ slug: string }[]>(listicleSlugsQuery, {}, { next: { revalidate: 60 } });
-    return (slugs ?? []).map((s) => s.slug);
+    const slugs = await client.fetch<Pick<SanityListicle, "slug" | "publishedAt" | "_updatedAt">[]>(listicleSlugsQuery, {}, { next: { revalidate: 60 } });
+    return slugs ?? [];
   } catch { return []; }
+}
+
+export async function getListicleSlugs() {
+  return (await getListicleDates()).map((s) => s.slug);
 }
 
 export async function getListicles(): Promise<SanityListicleCard[]> {

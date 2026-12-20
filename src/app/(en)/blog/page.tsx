@@ -1,9 +1,10 @@
+import { articleDates } from "@/lib/guide/dates";
 import { meta } from "@/lib/guide/metadata";
 import { IllustratedHeading } from "@/components/guide/illustration";
 
 import { getArticles } from "@/sanity/fetch";
 import { getBlogPostImageUrl } from "@/lib/blog-images";
-import { Crumbs } from "@/components/guide/shared";
+import { Crumbs, IndexData } from "@/components/guide/shared";
 import { BlogPageContent } from "@/components/blog-page-content";
 
 export const metadata = meta(
@@ -12,15 +13,6 @@ export const metadata = meta(
   "The journal",
   "Dispatches on coffee, restaurants, culture and everyday life in Condesa and Roma Norte, Mexico City.",
 );
-
-function formatDate(dateStr: string): string {
-  if (!dateStr) return "";
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 export default async function BlogPage() {
   const { articles, sanityArticles, usingSanity } = await getArticles();
@@ -33,7 +25,7 @@ export default async function BlogPage() {
         title: a.title,
         excerpt: a.excerpt,
         category: a.category,
-        date: usingSanity ? formatDate(a.date) : a.date,
+        date: articleDates(a.date, a._updatedAt).dateModified,
         image: getBlogPostImageUrl(slug, a.image, 800),
       };
     },
@@ -41,6 +33,15 @@ export default async function BlogPage() {
 
   return (
     <main className="guide shell interior journal-index" lang="en">
+      <IndexData
+        collection
+        path="/blog"
+        name="The journal"
+        items={displayArticles.map((a) => ({
+          name: a.title,
+          href: "/blog/" + a.slug,
+        }))}
+      />
       <Crumbs lang="en" items={[["Journal", "/blog"]]} />
       <IllustratedHeading art="news">
         <h1>The journal</h1>

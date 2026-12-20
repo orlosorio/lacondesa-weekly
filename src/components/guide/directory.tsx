@@ -142,7 +142,13 @@ export default async function Directory({
           ↗
         </Link>
       </IllustratedHeading>
-      <IndexData items={rows} />
+      <IndexData
+        items={rows}
+        path={area ? areaPath(area, lang) : directoryPath(lang)}
+        name={area ? areas[area].name : title}
+        lang={lang}
+        collection
+      />
       <Catalog
         lang={lang}
         fixed={area}

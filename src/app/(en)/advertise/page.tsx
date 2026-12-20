@@ -1,3 +1,4 @@
+import {PageData} from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 export const metadata = meta(
   "en",
@@ -54,6 +55,7 @@ const tiers = [
 export default function AdvertisePage() {
   return (
     <main className="pt-20 lg:pt-24">
+      <PageData path="/advertise" name="Advertise in La Condesa"/>
       {/* Hero */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <IllustratedHeading art="condesa">

@@ -1,3 +1,4 @@
+import {PageData} from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 import { JournalSelection } from "@/components/guide/journal";
@@ -17,6 +18,7 @@ export default async function ArchivePage() {
   const { issues, usingSanity } = await getArchiveIssues();
   return (
     <main lang="en" className="guide shell interior journal-index">
+      <PageData path="/archive" name="Newsletter archive" type="CollectionPage"/>
       <Crumbs lang="en" items={[["Archive", "/archive"]]} />
       <IllustratedHeading art="letter">
         <h1>Newsletter archive</h1>

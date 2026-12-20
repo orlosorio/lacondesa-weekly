@@ -1,3 +1,4 @@
+import { PageData } from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 import { StoriesCollectionClient } from "@/components/stories/stories-collection-client";
@@ -16,5 +17,14 @@ export const revalidate = 3600;
 
 export default async function StoriesPage() {
   const historias = await client.fetch<HistoriaListItem[]>(allHistoriasQuery);
-  return <StoriesCollectionClient historias={historias ?? []} />;
+  return (
+    <>
+      <PageData
+        path="/stories"
+        name="People of La Condesa"
+        type="CollectionPage"
+      />
+      <StoriesCollectionClient historias={historias ?? []} />
+    </>
+  );
 }

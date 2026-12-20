@@ -1,3 +1,4 @@
+import {PageData} from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 export const metadata = meta(
@@ -10,6 +11,7 @@ export const metadata = meta(
 export default function TermsPage() {
   return (
     <section className="pt-28 pb-20 sm:pt-36 sm:pb-24">
+      <PageData path="/terms" name="Terms of Service"/>
       <div className="mx-auto max-w-[720px] px-6">
         <h1 className="font-heading text-4xl text-foreground sm:text-5xl">
           Terms of Service

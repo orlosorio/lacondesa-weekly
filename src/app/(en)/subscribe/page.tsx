@@ -1,3 +1,4 @@
+import {PageData} from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 import Link from "next/link";
@@ -17,6 +18,7 @@ export const metadata = meta(
 export default function SubscribePage() {
   return (
     <main lang="en" className="guide shell interior">
+      <PageData path="/subscribe" name="A letter from the neighborhood"/>
       <Crumbs lang="en" items={[["Subscribe", "/subscribe"]]} />
       <section className="signup letter">
         <div>

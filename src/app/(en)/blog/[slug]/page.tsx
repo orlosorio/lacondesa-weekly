@@ -1,7 +1,10 @@
+import { pageSchema } from "@/lib/guide/schema";
+import { articleDates, displayDate } from "@/lib/guide/dates";
+import { Updated } from "@/components/guide/updated";
 import { meta } from "@/lib/guide/metadata";
 import { Byline, Disclosure } from "@/components/guide/transparency";
 import { publisher } from "@/lib/guide/publisher";
-import { JsonLd } from "@/components/guide/shared";
+import { JsonLd, Crumbs } from "@/components/guide/shared";
 import { origin } from "@/lib/guide/paths";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -34,6 +37,8 @@ export async function generateMetadata({
     source.title,
     source.excerpt || source.title,
     "article",
+    undefined,
+    articleDates(source.date, source._updatedAt),
   );
 }
 
@@ -110,7 +115,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             slug: a.slug,
             title: a.title,
             category: a.category,
-            date: a.date,
+            date: articleDates(a.date, a._updatedAt).dateModified,
             imageSrc: getBlogPostImageUrl(a.slug, a.image, 600),
           }))
       : fallbackArticles
@@ -125,7 +130,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             slug: a.slug,
             title: a.title,
             category: a.category,
-            date: a.date,
+            date: articleDates(a.date, a._updatedAt).dateModified,
             imageSrc: getBlogPostImageUrl(a.slug, a.image, 600),
           }));
 
@@ -137,8 +142,11 @@ export default async function BlogArticlePage({ params }: PageProps) {
         })
   )?.author;
   const profile = author?.slug ? origin + "/team/" + author.slug : null;
+  const dates = articleDates(source.date, source._updatedAt);
   const articleJsonLd = {
-    "@type": "Article",
+    ...pageSchema("/blog/" + slug, source.title, "en", "Article"),
+    "@id": origin + "/blog/" + slug + "#article",
+    articleSection: source.category,
     headline: source.title,
     description: source.excerpt,
     mainEntityOfPage: origin + "/blog/" + slug,
@@ -150,23 +158,32 @@ export default async function BlogArticlePage({ params }: PageProps) {
           ...(profile ? { url: profile, "@id": profile + "#person" } : {}),
         }
       : publisher,
-    publisher,
-    inLanguage: "en",
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(source.date || "")
-      ? { datePublished: source.date }
-      : {}),
+
+    ...dates,
   };
   return (
     <>
       <main className="pt-20 lg:pt-24">
         <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
           <JsonLd value={articleJsonLd} />
+          <Crumbs
+            lang="en"
+            items={[
+              ["The journal", "/blog"],
+              [source.title, "/blog/" + slug],
+            ]}
+          />
           <header className="mb-8">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-5 font-mono text-xs text-muted-foreground">
               <span>{source.category}</span>
-              <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                {source.date}
-              </span>
+              {dates.datePublished &&
+                (!dates.dateModified ||
+                  displayDate(dates.datePublished, "en") !==
+                    displayDate(dates.dateModified, "en")) && (
+                  <time dateTime={dates.datePublished}>
+                    Published {displayDate(dates.datePublished, "en")}
+                  </time>
+                )}
               {source.readTime && (
                 <span className="flex items-center gap-1 text-sm text-muted-foreground">
                   {source.readTime}
@@ -176,7 +193,11 @@ export default async function BlogArticlePage({ params }: PageProps) {
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-foreground leading-tight text-balance">
               {source.title}
             </h1>
-            <Byline lang="en" author={author} />
+            <Byline
+              lang="en"
+              author={author}
+              dateModified={dates.dateModified}
+            />
             {/curiosa/i.test(JSON.stringify(source.body)) && (
               <Disclosure lang="en" />
             )}
@@ -229,12 +250,12 @@ export default async function BlogArticlePage({ params }: PageProps) {
                     />
                   </div>
                   <div className="mt-5">
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
                       <span className="text-xs text-muted-foreground">
                         {a.category}
                       </span>
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        {a.date}
+                        <Updated lang="en" date={a.date} compact />
                       </span>
                     </div>
                     <h3 className="font-serif text-lg font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors">

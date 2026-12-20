@@ -1,3 +1,5 @@
+import {pageSchema} from "@/lib/guide/schema";
+import {JsonLd} from "@/components/guide/shared";
 import {meta} from "@/lib/guide/metadata";
 import Image from "next/image";
 import Link from "next/link";
@@ -69,6 +71,7 @@ export default async function StoryProfilePage({ params }: PageProps) {
 
   return (
     <article>
+      <JsonLd value={{...pageSchema("/stories/"+slug,historia.name,"en","Article"),headline:historia.name,description:historia.tagline}}/>
       <section className="stories-profile-hero">
         {heroUrl ? (
           <Image

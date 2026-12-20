@@ -1,4 +1,5 @@
 export interface Article {
+  _updatedAt?: string;
   slug: string;
   title: string;
   excerpt: string;

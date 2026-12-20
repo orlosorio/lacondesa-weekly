@@ -1414,8 +1414,18 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   color: var(--soft);
   margin-top: 20px;
 }
+.editor-credit .updated {
+  flex-basis: 100%;
+}
+.topic-row .updated,
+.guide .under .updated {
+  display: block;
+  margin-top: 5px;
+  font: 400 13px/1.45 var(--text);
+  color: var(--soft);
+}
 .editor-credit {
-  gap: 8px 18px;
+  gap: 4px 18px;
 }
 .affiliation {
   border-left: 2px solid var(--clay);

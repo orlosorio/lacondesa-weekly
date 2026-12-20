@@ -1,3 +1,5 @@
+import { articleDates } from "@/lib/guide/dates";
+import { Updated } from "@/components/guide/updated";
 import { guidePhotos, photos, type Photo } from "@/lib/guide/photos";
 import { PhotoImage } from "./photo";
 import { IllustratedHeading } from "@/components/guide/illustration";
@@ -40,10 +42,18 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
         </p>
       </IllustratedHeading>
       <IndexData
-        items={guides.map((g) => ({
-          name: g.title[lang],
-          href: guidePath(g, lang),
-        }))}
+        path={listsPath(lang)}
+        lang={lang}
+        collection
+        name={es ? "Guías de barrio" : "Neighborhood guides"}
+        items={[
+          ...Object.keys(themes).flatMap((theme) =>
+            guides
+              .filter((g) => g.theme === theme)
+              .map((g) => ({ name: g.title[lang], href: guidePath(g, lang) })),
+          ),
+          ...cms.map((l) => ({ name: l.title, href: "/lists/" + l.slug })),
+        ]}
       />
       <nav className="topics" aria-label={es ? "Temas" : "Topics"}>
         {Object.entries(themes).map(([id, title]) => (
@@ -81,7 +91,10 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
                   key={g.slug.en}
                   prefetch={false}
                 >
-                  <h3>{g.title[lang]}</h3>
+                  <div>
+                    <h3>{g.title[lang]}</h3>
+                    <Updated date={g.dateModified} lang={lang} compact />
+                  </div>
                   <span aria-hidden="true">↗</span>
                 </Link>
               ))}
@@ -96,6 +109,11 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
             <p key={l._id}>
               <Link className="under" href={"/lists/" + l.slug}>
                 {l.title} ↗
+                <Updated
+                  lang={lang}
+                  date={articleDates(l.publishedAt, l._updatedAt).dateModified}
+                  compact
+                />
               </Link>
             </p>
           ))}

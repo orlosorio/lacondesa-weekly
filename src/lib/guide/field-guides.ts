@@ -15,6 +15,8 @@ function feature({
 
 export const features = [
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "comedor",
     theme: "food",
     slug: pair("restaurants-roma-norte", "restaurantes-en-roma-norte"),
@@ -78,6 +80,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "espresso",
     theme: "coffee",
     slug: pair(
@@ -137,6 +141,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "huevos",
     theme: "coffee",
     slug: pair("breakfast-brunch-roma-norte", "desayunos-y-brunch-roma-norte"),
@@ -186,6 +192,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "vinilos",
     theme: "night",
     slug: pair("cocktail-bars-roma-norte", "bares-de-cocteles-roma-norte"),
@@ -242,6 +250,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "colima",
     theme: "shopping",
     slug: pair(
@@ -308,6 +318,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "galeria",
     theme: "culture",
     slug: pair("art-galleries-roma-norte", "galerias-de-arte-roma-norte"),
@@ -364,6 +376,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "hospedaje",
     theme: "stay",
     slug: pair("boutique-hotels-roma-norte", "hoteles-boutique-roma-norte"),
@@ -420,6 +434,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "estancia",
     theme: "stay",
     slug: pair(
@@ -479,6 +495,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "barrios",
     theme: "stay",
     slug: pair("roma-norte-vs-condesa", "roma-norte-o-condesa"),
@@ -535,6 +553,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "domingo",
     theme: "walk",
     slug: pair("sunday-in-condesa", "que-hacer-en-la-condesa-en-domingo"),
@@ -595,6 +615,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "infancia",
     theme: "local",
     slug: pair("condesa-with-kids", "que-hacer-en-la-condesa-con-ninos"),
@@ -651,6 +673,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "lago",
     theme: "walk",
     slug: pair("parque-mexico-condesa", "que-ver-en-parque-mexico"),
@@ -707,6 +731,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "insurgentes",
     theme: "local",
     slug: pair(
@@ -784,6 +810,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "pizza",
     theme: "food",
     slug: pair("pizza-in-condesa", "pizzerias-en-la-condesa"),
@@ -833,6 +861,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "masa",
     theme: "food",
     slug: pair("taquerias-roma-norte", "taquerias-en-roma-norte"),
@@ -889,6 +919,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "azotea",
     theme: "night",
     slug: pair("rooftop-bars-roma-norte", "terrazas-en-roma-norte"),
@@ -938,6 +970,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "obregon",
     theme: "walk",
     slug: pair(
@@ -1004,6 +1038,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "teatro",
     theme: "night",
     slug: pair(
@@ -1063,6 +1099,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "telas",
     theme: "shopping",
     slug: pair("where-to-shop-condesa", "tiendas-y-regalos-en-la-condesa"),
@@ -1119,6 +1157,8 @@ export const features = [
     ],
   }),
   feature({
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "cruce",
     theme: "walk",
     slug: pair(

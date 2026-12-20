@@ -13,6 +13,8 @@ export const themes = {
 };
 export type Theme = keyof typeof themes;
 type Guide = {
+  datePublished: string;
+  dateModified: string;
   slug: Copy;
   title: Copy;
   theme: Theme;
@@ -32,6 +34,8 @@ export const guides: Guide[] = [
   {
     slug: pair("best-coffee-shops-condesa", "cafeterias-en-la-condesa"),
     title: pair("5 coffee stops in La Condesa", "5 cafeterías en la Condesa"),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "coffee",
     theme: "coffee",
     intro: pair(
@@ -50,6 +54,8 @@ export const guides: Guide[] = [
       "A walk through Roma Norte in 5 stops",
       "La Roma Norte a pie en 5 paradas",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "roma",
     theme: "walk",
     intro: pair(
@@ -72,6 +78,8 @@ export const guides: Guide[] = [
       "4 taquerías in Condesa and Roma",
       "4 taquerías en la Condesa y la Roma",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "tacos",
     theme: "food",
     intro: pair(
@@ -90,6 +98,8 @@ export const guides: Guide[] = [
       "Which Chapultepec museum to visit?",
       "¿Qué museo de Chapultepec visitar?",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "museum",
     theme: "culture",
     intro: pair(
@@ -108,6 +118,8 @@ export const guides: Guide[] = [
       "4 green corners of La Condesa",
       "4 rincones verdes de la Condesa",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "park",
     theme: "walk",
     intro: pair(
@@ -126,6 +138,8 @@ export const guides: Guide[] = [
       "4 Condesa restaurants for a long meal",
       "4 restaurantes en la Condesa para la sobremesa",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "patio",
     theme: "food",
     intro: pair(
@@ -144,6 +158,8 @@ export const guides: Guide[] = [
       "4 bars in Condesa and Roma Norte",
       "4 bares en la Condesa y la Roma Norte",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "bar",
     theme: "food",
     intro: pair(
@@ -162,6 +178,8 @@ export const guides: Guide[] = [
       "3 Condesa bookshops and a writer’s house",
       "3 librerías y la casa de un escritor en la Condesa",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "books",
     theme: "culture",
     intro: pair(
@@ -180,6 +198,8 @@ export const guides: Guide[] = [
       "From the Ángel to Chapultepec on foot",
       "Del Ángel a Chapultepec a pie",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "angel",
     theme: "walk",
     intro: pair(
@@ -199,6 +219,8 @@ export const guides: Guide[] = [
       "3 barbers in Condesa and Roma",
       "3 barberías en la Condesa y la Roma",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "barber",
     theme: "local",
     intro: pair(
@@ -217,6 +239,8 @@ export const guides: Guide[] = [
       "3 bakeries for a Roma or Condesa morning",
       "3 panaderías para empezar el día en la Roma o la Condesa",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "bread",
     theme: "coffee",
     intro: pair(
@@ -235,6 +259,8 @@ export const guides: Guide[] = [
       "A market, a movie and tacos in Roma Sur",
       "Mercado, cine y tacos en la Roma Sur",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "market",
     theme: "local",
     intro: pair(
@@ -254,6 +280,8 @@ export const guides: Guide[] = [
       "A day behind Reforma in Colonia Juárez",
       "Un día en la Juárez detrás de Reforma",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "juarez",
     theme: "walk",
     intro: pair(
@@ -273,6 +301,8 @@ export const guides: Guide[] = [
       "Art Deco details around Parque México",
       "Detalles art déco alrededor del Parque México",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "deco",
     theme: "culture",
     intro: pair(
@@ -295,6 +325,8 @@ export const guides: Guide[] = [
       "5 rainy day plans in Roma and Condesa",
       "5 planes para un día de lluvia en la Roma y la Condesa",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "rain",
     theme: "local",
     intro: pair(
@@ -313,6 +345,8 @@ export const guides: Guide[] = [
       "4 free sights in Roma Norte",
       "4 lugares para visitar gratis en la Roma Norte",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "plaza",
     theme: "walk",
     intro: pair(
@@ -335,6 +369,8 @@ export const guides: Guide[] = [
       "Breakfast near Parque México",
       "Dónde desayunar cerca del Parque México",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "breakfast",
     theme: "coffee",
     intro: pair(
@@ -353,6 +389,8 @@ export const guides: Guide[] = [
       "An afternoon date in Roma Norte",
       "Una cita de tarde en la Roma Norte",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "wine",
     theme: "food",
     intro: pair(
@@ -375,6 +413,8 @@ export const guides: Guide[] = [
       "Where to stop for coffee across 3 barrios",
       "Dónde tomar café en tres colonias",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "pour",
     theme: "coffee",
     intro: pair(
@@ -393,6 +433,8 @@ export const guides: Guide[] = [
       "What to see on Avenida Ámsterdam",
       "Una vuelta por Avenida Ámsterdam",
     ),
+    datePublished: "2026-12-19",
+    dateModified: "2026-12-19",
     art: "walk",
     theme: "walk",
     intro: pair(

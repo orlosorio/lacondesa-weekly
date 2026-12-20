@@ -1,3 +1,4 @@
+import { pageSchema } from "@/lib/guide/schema";
 import { guidePhotos } from "@/lib/guide/photos";
 import { PhotoImage } from "./photo";
 import { Fan } from "./landmarks";
@@ -64,24 +65,59 @@ export function Crumbs({
     </nav>
   );
 }
+export function PageData({
+  path,
+  name,
+  lang = "en",
+  type,
+}: {
+  path: string;
+  name: string;
+  lang?: Lang;
+  type?: string;
+}) {
+  return <JsonLd value={pageSchema(path, name, lang, type)} />;
+}
+
 export function IndexData({
   items,
+  path,
+  name,
+  lang = "en",
+  collection = false,
 }: {
-  items: { name: string; href: string }[];
+  path: string;
+  name: string;
+  lang?: Lang;
+  collection?: boolean;
+  items: { name: string; href?: string; entity?: Record<string, unknown> }[];
 }) {
   return (
-    <JsonLd
-      value={{
-        "@type": "ItemList",
-        numberOfItems: items.length,
-        itemListElement: items.map(({ name, href }, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
+    <>
+      {collection && (
+        <JsonLd
+          value={{
+            ...pageSchema(path, name, lang, "CollectionPage"),
+            mainEntity: { "@id": origin + path + "#list" },
+          }}
+        />
+      )}
+      <JsonLd
+        value={{
+          "@type": "ItemList",
+          "@id": origin + path + "#list",
           name,
-          url: origin + href,
-        })),
-      }}
-    />
+          numberOfItems: items.length,
+          itemListElement: items.map(({ name, href, entity }, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name,
+            url: href ? new URL(href, origin).href : undefined,
+            item: entity,
+          })),
+        }}
+      />
+    </>
   );
 }
 export function Cards({

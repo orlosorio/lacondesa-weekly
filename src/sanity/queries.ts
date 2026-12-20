@@ -8,6 +8,7 @@ export const allArticlesQuery = groq`
     excerpt,
     category,
     date,
+    _updatedAt,
     readTime,
     image,
     "hasBody": defined(body)
@@ -40,6 +41,7 @@ export const articleBySlugQuery = groq`
     excerpt,
     category,
     date,
+    _updatedAt,
     readTime,
     image,
     body,
@@ -159,6 +161,7 @@ export const listicleBySlugQuery = groq`
     "slug": slug.current,
     category,
     publishedAt,
+    _updatedAt,
     author->{
       _id,
       name,
@@ -187,7 +190,7 @@ export const listicleBySlugQuery = groq`
 
 export const listicleSlugsQuery = groq`
   *[_type == "listicle" && defined(slug.current)] {
-    "slug": slug.current
+    "slug": slug.current, publishedAt, _updatedAt
   }
 `;
 
@@ -198,6 +201,7 @@ export const listiclesQuery = groq`
     "slug": slug.current,
     category,
     publishedAt,
+    _updatedAt,
     seoDescription,
     heroImage
   }

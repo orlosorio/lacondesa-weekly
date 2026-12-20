@@ -1,3 +1,5 @@
+import {pageSchema} from "@/lib/guide/schema";
+import {JsonLd} from "@/components/guide/shared";
 import {meta} from "@/lib/guide/metadata";
 import Image from "next/image";
 import Link from "next/link";
@@ -39,6 +41,7 @@ export default async function HistoriaProfilePage({ params }: PageProps) {
 
   return (
     <article>
+      <JsonLd value={{...pageSchema("/historias/"+slug,profile.name,"es","Article"),headline:profile.name,description:profile.tagline}}/>
       {/* Hero: portrait + biography */}
       <section className="relative px-4 sm:px-6 lg:px-8 pt-6 pb-14 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-24 overflow-hidden">
         <div className="max-w-6xl mx-auto">

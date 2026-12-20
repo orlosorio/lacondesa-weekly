@@ -1,3 +1,4 @@
+import { Updated } from "./updated";
 import Link from "next/link";
 import { aboutPath, teamPath, editorFor } from "@/lib/guide/editors";
 import type { Lang } from "@/lib/guide/places";
@@ -5,8 +6,10 @@ import type { Lang } from "@/lib/guide/places";
 export function Byline({
   lang,
   author,
+  dateModified,
 }: {
   lang: Lang;
+  dateModified?: string;
   author?: { name: string; slug?: string | null } | null;
 }) {
   const es = lang === "es";
@@ -23,6 +26,7 @@ export function Byline({
       <Link href={aboutPath(lang) + "#editorial"}>
         {es ? "Cómo elegimos" : "How we choose"}
       </Link>
+      <Updated lang={lang} date={dateModified} />
     </div>
   );
 }

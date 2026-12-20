@@ -1,3 +1,4 @@
+import { PageData } from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 export const metadata = meta(
@@ -12,5 +13,10 @@ export default function ContactLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <PageData path="/contact" name="Get in touch" type="ContactPage" />
+      {children}
+    </>
+  );
 }

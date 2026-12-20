@@ -20,6 +20,17 @@ async function read(path) {
   return response.text();
 }
 const xml = await read("/sitemap.xml");
+const modified = new Map();
+for (const [, entry] of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const stamp = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  if (stamp)
+    modified.set(
+      new URL(entry.match(/<loc>([^<]+)<\/loc>/)[1]).pathname,
+      stamp,
+    );
+}
+const datedPages = new Map();
+const placeTypes = new Set();
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => {
   const parsed = new URL(url);
   assert.equal(parsed.origin, live);
@@ -129,10 +140,65 @@ async function check(path) {
   const scripts = [
     ...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
   ];
-  if (translations.length) assert.ok(scripts.length);
-  const types = scripts.map(([, json]) => JSON.parse(json)["@type"]);
+  const nodes = scripts.map(([, json]) => JSON.parse(json));
+  assert.ok(
+    nodes.some((n) => n["@type"] !== "BreadcrumbList"),
+    "Missing page schema",
+  );
+  for (const node of nodes) {
+    assert.equal(node["@context"], "https://schema.org");
+    assert.ok(node["@type"]);
+    if (node.itemListElement) {
+      const items = node.itemListElement;
+      if (node.numberOfItems !== undefined)
+        assert.equal(node.numberOfItems, items.length);
+      items.forEach((item, i) => {
+        assert.equal(item.position, i + 1);
+        assert.ok(item.name);
+        if (item.url?.startsWith(live + "/"))
+          assert.ok(urls.includes(new URL(item.url).pathname), item.url);
+      });
+    }
+  }
+  const types = nodes.map((n) => n["@type"]);
   const guide = /^\/(es\/guias|lists)\/[^/]+$/.test(path);
   const listing = /^\/(es\/lugares|spots)\/[^/]+\/[^/]+$/.test(path);
+  if (guide || path.startsWith("/blog/")) {
+    const story = nodes.find((n) => n["@type"] === "Article");
+    assert.ok(story?.headline && story.author?.name && story.publisher?.name);
+    assert.equal(story.mainEntityOfPage, live + path);
+    assert.equal(story.inLanguage, es ? "es-MX" : "en");
+    assert.ok(
+      Date.parse(story.dateModified) >= Date.parse(story.datePublished),
+      "Invalid editorial dates",
+    );
+    const time = html.match(
+      /<time class="updated" dateTime="([^"]+)">([\s\S]*?)<\/time>/i,
+    );
+    assert.equal(time?.[1], story.dateModified, "Visible update");
+    assert.ok(time[2].includes(es ? "Actualizada el" : "Updated"));
+    assert.equal(modified.get(path), story.dateModified, "Sitemap update");
+    for (const [property, value] of [
+      ["published_time", story.datePublished],
+      ["modified_time", story.dateModified],
+    ]) {
+      assert.ok(
+        head.includes(
+          'property="article:' + property + '" content="' + value + '"',
+        ),
+        property,
+      );
+    }
+    if (guide && translations.length) {
+      const list = nodes.find((n) => n["@type"] === "ItemList");
+      assert.equal(story.mainEntity["@id"], list["@id"]);
+      for (const entry of list.itemListElement) {
+        assert.equal(entry.item.url, entry.url);
+        assert.ok(entry.item.address.streetAddress);
+      }
+    }
+    datedPages.set(path, story.dateModified);
+  }
   if ((guide || listing) && translations.length) {
     const lead = html.match(
       /<figure class="lead-photo">[\s\S]*?<\/figure>/,
@@ -160,10 +226,12 @@ async function check(path) {
     }
     if (listing) {
       const context = lead.includes(es ? "Por la zona" : "In the neighborhood");
-      const place = scripts
-        .map(([, json]) => JSON.parse(json))
-        .find((node) => node["@type"] === "Place");
+      const place = nodes.find((node) => node["@id"]?.endsWith("#place"));
       assert.ok(place, "Missing place schema");
+      assert.equal(place.url, live + path);
+      assert.ok(place.name && place.address.streetAddress && place.hasMap);
+      assert.equal(place.address.addressCountry, "MX");
+      placeTypes.add(place["@type"]);
       assert.equal(
         place.image,
         context ? undefined : live + src,
@@ -272,14 +340,22 @@ async function checkArt(path) {
   assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, "Incomplete WebP");
 }
 await Promise.all(Array.from({ length: 4 }, () => worker(checkArt)));
-for (const [path, other] of paired)
+for (const [path, other] of paired) {
+  assert.equal(
+    datedPages.get(path),
+    datedPages.get(other),
+    "Translated update date",
+  );
   if (paired.get(other) !== path)
     failures.push([path, "No reciprocal alternate: " + other]);
+}
 for (const path of links)
   if (!urls.includes(path))
     failures.push([path, "Internal target missing from sitemap"]);
 console.log({
   urls: urls.length,
+  datedPages: datedPages.size,
+  placeTypes: placeTypes.size,
   artwork: artwork.size,
   guideCovers: covers.guides.size,
   placeCovers: covers.places.size,

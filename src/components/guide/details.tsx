@@ -1,3 +1,4 @@
+import { placeEntity, pageSchema } from "@/lib/guide/schema";
 import { Photograph } from "./photo";
 import {
   locationPhotos,
@@ -102,18 +103,12 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
       />
       <JsonLd
         value={{
-          "@type": "Place",
-          name: p.name,
-          url: origin + placePath(p, lang),
+          ...placeEntity(key, lang),
+          mainEntityOfPage: origin + placePath(p, lang),
+          containedInPlace: { "@type": "Place", name: areas[p.area].name },
           description: p.note[lang],
           hasMap: mapUrl(p),
           image: photo && origin + photoSrc(photo),
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: p.address,
-            addressLocality: "Ciudad de México",
-            addressCountry: "MX",
-          },
         }}
       />
       <div className="split">
@@ -239,18 +234,27 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
         ]}
       />
       <IndexData
-        items={stops.map((p) => ({ name: p.name, href: placePath(p, lang) }))}
+        path={guidePath(g, lang)}
+        name={g.title[lang]}
+        items={stops.map((p, i) => ({
+          name: p.name,
+          href: placePath(p, lang),
+          entity: placeEntity(g.ids[i], lang),
+        }))}
       />
       <JsonLd
         value={{
-          "@type": "Article",
+          ...pageSchema(guidePath(g, lang), g.title[lang], lang, "Article"),
+          "@id": origin + guidePath(g, lang) + "#article",
+          mainEntity: { "@id": origin + guidePath(g, lang) + "#list" },
+          articleSection: themes[g.theme][lang],
           mainEntityOfPage: origin + guidePath(g, lang),
           headline: g.title[lang],
+          datePublished: g.datePublished,
+          dateModified: g.dateModified,
           description: g.intro[lang],
           image: origin + (lead ? photoSrc(lead) : artPath(g.art)),
-          inLanguage: es ? "es-MX" : "en",
           author: publisher,
-          publisher,
           about: [...new Set(stops.map((p) => areas[p.area].name))].map(
             (name) => ({ "@type": "Place", name: name + ", CDMX" }),
           ),
@@ -266,7 +270,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
             </p>
             <h1>{g.title[lang]}</h1>
             <p className="deck">{g.intro[lang]}</p>
-            <Byline lang={lang} />
+            <Byline lang={lang} dateModified={g.dateModified} />
             {g.route && (
               <a
                 className="pill route"

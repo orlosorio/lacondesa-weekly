@@ -1,3 +1,9 @@
+import { pageSchema } from "@/lib/guide/schema";
+import { JsonLd, IndexData, Crumbs } from "@/components/guide/shared";
+import { publisher } from "@/lib/guide/publisher";
+import { origin } from "@/lib/guide/paths";
+import { articleDates, displayDate } from "@/lib/guide/dates";
+import { Updated } from "@/components/guide/updated";
 import { GuidePage } from "@/components/guide/details";
 import { guides } from "@/lib/guide/guides";
 import { guideMeta } from "@/lib/guide/metadata";
@@ -20,15 +26,22 @@ interface PageProps {
 
 export async function generateStaticParams() {
   const slugs = await getListicleSlugs();
-  return [...new Set([...slugs,...guides.map(g=>g.slug.en)])].map((slug) => ({ slug }));
+  return [...new Set([...slugs, ...guides.map((g) => g.slug.en)])].map(
+    (slug) => ({ slug }),
+  );
 }
 
 function buildDescription(listicle: SanityListicle): string | undefined {
   if (listicle.seoDescription?.trim()) return listicle.seoDescription.trim();
   if (Array.isArray(listicle.summary) && listicle.summary.length > 0) {
-    const firstBlock = listicle.summary[0] as { children?: { text?: string }[] };
+    const firstBlock = listicle.summary[0] as {
+      children?: { text?: string }[];
+    };
     const text =
-      firstBlock?.children?.map((c) => c.text || "").join(" ").trim() || "";
+      firstBlock?.children
+        ?.map((c) => c.text || "")
+        .join(" ")
+        .trim() || "";
     if (text) {
       return text.length > 160 ? `${text.slice(0, 157)}...` : text;
     }
@@ -36,10 +49,12 @@ function buildDescription(listicle: SanityListicle): string | undefined {
   return undefined;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const guide=guides.find(g=>g.slug.en===slug);
-  if(guide)return guideMeta(guide,"en");
+  const guide = guides.find((g) => g.slug.en === slug);
+  if (guide) return guideMeta(guide, "en");
   const listicle = await getListicleBySlug(slug);
   if (!listicle) return defaultMetadata;
 
@@ -49,6 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? urlFor(listicle.heroImage).width(1200).height(630).quality(80).url()
       : undefined;
   const title = `${listicle.title} — La Condesa`;
+  const dates = articleDates(listicle.publishedAt, listicle._updatedAt);
   const canonical = `https://lacondesa.mx/lists/${slug}`;
 
   return {
@@ -60,8 +76,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "article",
+      publishedTime: dates.datePublished,
+      modifiedTime: dates.dateModified,
       url: canonical,
-      ...(ogImageUrl && { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }),
+      ...(ogImageUrl && {
+        images: [{ url: ogImageUrl, width: 1200, height: 630 }],
+      }),
     },
     twitter: {
       ...defaultMetadata.twitter,
@@ -75,21 +95,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function formatBylineDate(iso: string | null | undefined): string {
-  if (!iso) return "";
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch {
-    return "";
-  }
-}
-
-function ListicleSummary({ summary }: { summary: unknown[] | null | undefined }) {
+function ListicleSummary({
+  summary,
+}: {
+  summary: unknown[] | null | undefined;
+}) {
   if (!summary?.length) return null;
   return (
     <div className="prose-condesa max-w-none">
@@ -119,11 +129,14 @@ function EntryDescription({
 
 export default async function ListiclePage({ params }: PageProps) {
   const { slug } = await params;
-  const guide=guides.find(g=>g.slug.en===slug);
-  if(guide)return <GuidePage g={guide} lang="en"/>;
+  const guide = guides.find((g) => g.slug.en === slug);
+  if (guide) return <GuidePage g={guide} lang="en" />;
   const listicle = await getListicleBySlug(slug);
   if (!listicle) notFound();
 
+  const dates = articleDates(listicle.publishedAt, listicle._updatedAt);
+  const path = "/lists/" + slug;
+  const by = listicle.author;
   const heroUrl =
     listicle.heroImage && typeof listicle.heroImage === "object"
       ? urlFor(listicle.heroImage).width(1400).height(900).quality(80).url()
@@ -139,20 +152,47 @@ export default async function ListiclePage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-background pt-20 lg:pt-24">
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-24">
-        {listicle.author && listicle.author.slug && (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Article",
-                author: {
-                  "@type": "Person",
-                  name: listicle.author.name,
-                  url: `https://lacondesa.mx/team/${listicle.author.slug}`,
-                },
-              }),
-            }}
+        <Crumbs
+          lang="en"
+          items={[
+            ["Guides", "/lists"],
+            [listicle.title, path],
+          ]}
+        />
+        <JsonLd
+          value={{
+            ...pageSchema(path, listicle.title, "en", "Article"),
+            "@id": origin + path + "#article",
+            headline: listicle.title,
+            mainEntityOfPage: origin + path,
+            mainEntity: listicle.entries?.length
+              ? { "@id": origin + path + "#list" }
+              : undefined,
+            description: buildDescription(listicle),
+            articleSection: listicle.category,
+            image: heroUrl || undefined,
+            ...dates,
+            author:
+              by?.name && by.slug
+                ? {
+                    "@type": "Person",
+                    name: by.name,
+                    url: origin + "/team/" + by.slug,
+                    "@id": origin + "/team/" + by.slug + "#person",
+                  }
+                : publisher,
+          }}
+        />
+        {!!listicle.entries?.length && (
+          <IndexData
+            path={path}
+            name={listicle.title}
+            items={listicle.entries.map((e) => ({
+              name: e.name,
+              href: e.externalUrl?.match(/^https?:\/\//)
+                ? e.externalUrl
+                : undefined,
+            }))}
           />
         )}
         <header className="mb-10 lg:mb-12">
@@ -171,14 +211,15 @@ export default async function ListiclePage({ params }: PageProps) {
                 By {listicle.author.name}
               </Link>
             )}
-            {listicle.publishedAt && (
-              <>
-                <span aria-hidden>•</span>
-                <time dateTime={listicle.publishedAt}>
-                  {formatBylineDate(listicle.publishedAt)}
+            {dates.datePublished &&
+              (!dates.dateModified ||
+                displayDate(dates.datePublished, "en") !==
+                  displayDate(dates.dateModified, "en")) && (
+                <time dateTime={dates.datePublished}>
+                  Published {displayDate(dates.datePublished, "en")}
                 </time>
-              </>
-            )}
+              )}
+            <Updated lang="en" date={dates.dateModified} />
           </div>
         </header>
 
@@ -201,103 +242,108 @@ export default async function ListiclePage({ params }: PageProps) {
         </section>
 
         <section aria-label="List entries" className="space-y-10 lg:space-y-12">
-          {listicle.entries?.map((entry: SanityListicleEntry, index: number) => {
-            const photoUrl =
-              entry.photo && typeof entry.photo === "object"
-                ? urlFor(entry.photo).width(900).height(600).quality(80).url()
-                : null;
-            const photoAlt =
-              entry.photo &&
-              typeof entry.photo === "object" &&
-              "alt" in entry.photo &&
-              typeof (entry.photo as { alt?: string }).alt === "string"
-                ? (entry.photo as { alt: string }).alt
-                : entry.name;
+          {listicle.entries?.map(
+            (entry: SanityListicleEntry, index: number) => {
+              const photoUrl =
+                entry.photo && typeof entry.photo === "object"
+                  ? urlFor(entry.photo).width(900).height(600).quality(80).url()
+                  : null;
+              const photoAlt =
+                entry.photo &&
+                typeof entry.photo === "object" &&
+                "alt" in entry.photo &&
+                typeof (entry.photo as { alt?: string }).alt === "string"
+                  ? (entry.photo as { alt: string }).alt
+                  : entry.name;
 
-            return (
-              <div
-                key={entry._key ?? `${entry.name}-${index}`}
-                className="border-t border-border pt-8 lg:pt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)] gap-6 lg:gap-10"
-              >
-                <div className="flex flex-col gap-4">
-                  <p className="text-xs font-medium tracking-[0.16em] uppercase text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <div>
-                    <h2 className="font-serif text-2xl lg:text-3xl font-semibold text-foreground">
-                      {entry.name}
-                    </h2>
-                    {entry.tagline && (
-                      <p className="mt-1 text-xs font-medium tracking-[0.14em] uppercase text-muted-foreground">
-                        {entry.tagline}
-                      </p>
-                    )}
-                  </div>
-                  {entry.pullQuote && (
-                    <blockquote className="border-l-2 border-muted-foreground/40 pl-4 text-sm italic text-muted-foreground">
-                      {entry.pullQuote}
-                    </blockquote>
-                  )}
-                  <dl className="text-xs text-muted-foreground space-y-1">
-                    {entry.address && (
-                      <div>
-                        <dt className="sr-only">Address</dt>
-                        <dd>{entry.address}</dd>
-                      </div>
-                    )}
-                    {entry.hours && (
-                      <div>
-                        <dt className="sr-only">Hours</dt>
-                        <dd>{entry.hours}</dd>
-                      </div>
-                    )}
-                    {entry.priceRange && (
-                      <div>
-                        <dt className="sr-only">Price range</dt>
-                        <dd>{entry.priceRange}</dd>
-                      </div>
-                    )}
-                    {entry.externalUrl && (
-                      <div>
-                        <dt className="sr-only">Link</dt>
-                        <dd>
-                          <Link
-                            href={entry.externalUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-primary hover:underline"
-                          >
-                            {entry.externalLinkLabel || "More info"}
-                          </Link>
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-                <div>
-                  {photoUrl && (
-                    <div className="relative w-full aspect-[4/3] overflow-hidden bg-muted">
-                      <Image
-                        src={photoUrl}
-                        alt={photoAlt}
-                        width={900}
-                        height={600}
-                        className="h-full w-full object-cover object-center"
-                        sizes="(max-width: 1024px) 100vw, 60vw"
-                      />
+              return (
+                <div
+                  key={entry._key ?? `${entry.name}-${index}`}
+                  className="border-t border-border pt-8 lg:pt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)] gap-6 lg:gap-10"
+                >
+                  <div className="flex flex-col gap-4">
+                    <p className="text-xs font-medium tracking-[0.16em] uppercase text-muted-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <div>
+                      <h2 className="font-serif text-2xl lg:text-3xl font-semibold text-foreground">
+                        {entry.name}
+                      </h2>
+                      {entry.tagline && (
+                        <p className="mt-1 text-xs font-medium tracking-[0.14em] uppercase text-muted-foreground">
+                          {entry.tagline}
+                        </p>
+                      )}
                     </div>
-                  )}
-                  <EntryDescription description={entry.description} />
+                    {entry.pullQuote && (
+                      <blockquote className="border-l-2 border-muted-foreground/40 pl-4 text-sm italic text-muted-foreground">
+                        {entry.pullQuote}
+                      </blockquote>
+                    )}
+                    <dl className="text-xs text-muted-foreground space-y-1">
+                      {entry.address && (
+                        <div>
+                          <dt className="sr-only">Address</dt>
+                          <dd>{entry.address}</dd>
+                        </div>
+                      )}
+                      {entry.hours && (
+                        <div>
+                          <dt className="sr-only">Hours</dt>
+                          <dd>{entry.hours}</dd>
+                        </div>
+                      )}
+                      {entry.priceRange && (
+                        <div>
+                          <dt className="sr-only">Price range</dt>
+                          <dd>{entry.priceRange}</dd>
+                        </div>
+                      )}
+                      {entry.externalUrl && (
+                        <div>
+                          <dt className="sr-only">Link</dt>
+                          <dd>
+                            <Link
+                              href={entry.externalUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary hover:underline"
+                            >
+                              {entry.externalLinkLabel || "More info"}
+                            </Link>
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
+                  <div>
+                    {photoUrl && (
+                      <div className="relative w-full aspect-[4/3] overflow-hidden bg-muted">
+                        <Image
+                          src={photoUrl}
+                          alt={photoAlt}
+                          width={900}
+                          height={600}
+                          className="h-full w-full object-cover object-center"
+                          sizes="(max-width: 1024px) 100vw, 60vw"
+                        />
+                      </div>
+                    )}
+                    <EntryDescription description={entry.description} />
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            },
+          )}
         </section>
 
         <footer className="mt-16 border-t border-border pt-8 lg:pt-10 text-sm text-muted-foreground flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <p>
             Want to suggest a place for a future list?{" "}
-            <Link href="/contact" className="text-primary font-medium hover:underline">
+            <Link
+              href="/contact"
+              className="text-primary font-medium hover:underline"
+            >
               Get in touch with the editors.
             </Link>
           </p>
@@ -312,4 +358,3 @@ export default async function ListiclePage({ params }: PageProps) {
     </main>
   );
 }
-

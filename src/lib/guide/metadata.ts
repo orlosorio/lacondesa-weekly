@@ -12,6 +12,7 @@ export function meta(
   description: string,
   type: "article" | "website" | "profile" = "website",
   portrait?: string,
+  dates?: { datePublished?: string; dateModified?: string },
 ): Metadata {
   const pair = translations[path];
   const en = lang === "en" ? path : pair;
@@ -47,6 +48,10 @@ export function meta(
     },
     openGraph: {
       type,
+      ...(dates && {
+        publishedTime: dates.datePublished,
+        modifiedTime: dates.dateModified,
+      }),
       siteName: "La Condesa",
       url: origin + path,
       title,
@@ -153,7 +158,15 @@ export function directoryMeta(l: Lang, a?: Area) {
       );
 }
 export function guideMeta(g: Guide, l: Lang) {
-  return meta(l, guidePath(g, l), g.title[l], g.intro[l], "article");
+  return meta(
+    l,
+    guidePath(g, l),
+    g.title[l],
+    g.intro[l],
+    "article",
+    undefined,
+    g,
+  );
 }
 export function placeMeta(p: Place, l: Lang) {
   return meta(
