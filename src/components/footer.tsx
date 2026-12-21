@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { Brand } from "./home-navigation";
 import { CookieBanner } from "./cookie-banner";
+import { Partners } from "./guide/partners";
 
 export function Footer() {
   const pathname = usePathname();
@@ -93,7 +94,13 @@ export function Footer() {
           ))}
         </nav>
       </div>
-      <CookieBanner es={es} />
+      <div className="shell footer-base">
+        <p>
+          {es ? "En colaboración con " : "In partnership with "}
+          <Partners lang={es ? "es" : "en"} />
+        </p>
+        <CookieBanner es={es} />
+      </div>
     </footer>
   );
 }

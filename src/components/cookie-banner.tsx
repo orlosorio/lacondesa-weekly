@@ -29,7 +29,7 @@ export function CookieBanner({ es }: { es: boolean }) {
     }
   }
   return (
-    <div className="shell cookie">
+    <div className="cookie">
       {enabled && <Analytics />}
       <a href="/privacy">{es ? "Privacidad" : "Privacy"}</a>
       {enabled !== undefined && (

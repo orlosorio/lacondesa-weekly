@@ -588,12 +588,32 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   font-size: 14px;
   gap: 12px 24px;
 }
-.cookie {
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 28px;
   color: var(--soft);
   font-size: 13px;
   border-top: 1px solid var(--rule);
   padding-top: 20px;
   margin-top: 42px;
+}
+.footer-base p {
+  text-wrap: balance;
+  line-height: 1.65;
+}
+.footer-base p a {
+  color: var(--paper);
+  font-weight: 500;
+}
+.footer-base p a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cookie {
+  font-size: inherit;
 }
 
 /* Directory and reading pages */
@@ -1092,7 +1112,7 @@ body:has(.he-header) .site-foot :is(a, button):focus-visible {
   .site-foot nav {
     gap: 14px 20px;
   }
-  .cookie {
+  .footer-base {
     margin-top: 28px;
   }
   .interior {

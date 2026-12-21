@@ -5,6 +5,7 @@ import { publication } from "@/lib/guide/publisher";
 import type { Lang } from "@/lib/guide/places";
 import { Crumbs, JsonLd } from "./shared";
 import { IllustratedHeading } from "./illustration";
+import { Partners } from "./partners";
 import { EmailSignup } from "@/components/email-signup";
 
 export default function About({ lang }: { lang: Lang }) {
@@ -50,6 +51,12 @@ export default function About({ lang }: { lang: Lang }) {
               {es
                 ? "En nuestras páginas encontrarás desde una ruta para ver las fachadas art déco alrededor del Parque México hasta dónde desayunar antes de recorrer las galerías de la Roma."
                 : "Here you’ll find everything from a walk past the art deco façades around Parque México to a breakfast stop before visiting the galleries in Roma Norte."}
+            </p>
+            <p className="text-balance">
+              {es
+                ? "Desarrollamos esta guía en colaboración con "
+                : "We developed this guide in partnership with "}
+              <Partners lang={lang} />.
             </p>
             <Link href={teamPath(lang)}>
               {es ? "Conoce a los autores" : "Meet our writers"} ↗
