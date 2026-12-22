@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ArrowUpRight, Bookmark, Search, X } from "lucide-react";
 import Link from "next/link";
+import { track } from "@/lib/analytics";
 import type { Lang, Category } from "@/lib/guide/places";
 
 const savedKey = "lacondesa:saved";
@@ -63,7 +70,9 @@ export function Save({
           setFailed(false);
         } catch {
           setFailed(true);
+          return;
         }
+        track(active ? "place_unsaved" : "place_saved", { place_slug: slug });
       }}
     >
       <Bookmark size={19} fill={active ? "currentColor" : "none"} />
@@ -144,6 +153,32 @@ export function Catalog({
       (!savedOnly || saved.includes(r.slug)) &&
       terms.every((t) => normalize(r.terms).includes(t)),
   );
+  const resultCount = matches.length;
+  const query = terms.join(" ");
+  // A filter or bookmark can change the count without starting another search.
+  const reportSearch = useEffectEvent(() => {
+    track("directory_search", { result_count: resultCount });
+  });
+  useEffect(() => {
+    if (!query) return;
+    const timer = window.setTimeout(() => reportSearch(), 450);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const previousFilters = useRef({ category: "", area: "", saved: false });
+  useEffect(() => {
+    const filters = { category, area: fixed ? "" : area, saved: savedOnly };
+    for (const filter of ["category", "area", "saved"] as const) {
+      if (filters[filter] !== previousFilters.current[filter]) {
+        track("directory_filtered", {
+          filter_type: filter,
+          result_count: resultCount,
+        });
+      }
+    }
+    previousFilters.current = filters;
+  }, [category, area, fixed, savedOnly, resultCount]);
+
   const reset = () =>
     change({ q: "", category: "", neighborhood: "", saved: "" });
   const label = es

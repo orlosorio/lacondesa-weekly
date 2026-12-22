@@ -127,6 +127,8 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
             <a
               className="pill"
               href={mapUrl(p)}
+              data-analytics="map_opened"
+              data-place-slug={p.slug}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -275,6 +277,7 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
               <a
                 className="pill route"
                 href={directions(stops)}
+                data-analytics="route_opened"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -316,6 +319,8 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
                   <a
                     className="address"
                     href={mapUrl(p)}
+                    data-analytics="map_opened"
+                    data-place-slug={p.slug}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

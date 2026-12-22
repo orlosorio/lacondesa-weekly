@@ -55,8 +55,24 @@ export default function PrivacyPage() {
           <h2>Saved places and analytics</h2>
           <p>
             Bookmarks and your analytics preference are saved in your browser on
-            this device. Remove a bookmark by selecting it again. You can turn
-            visitor analytics on or off in the footer.
+            this device. Remove a bookmark by selecting it again.
+          </p>
+          <p>
+            We use Vercel Analytics, Google Analytics and PostHog to understand
+            visits, guide readership, saved places, map clicks and completed
+            forms. Analytics is on by default. Google Analytics uses cookies and
+            PostHog stores a browser identifier locally. You can turn analytics
+            off in the footer. We exclude search text and form contents from
+            these events and do not record browsing sessions.
+          </p>
+          <p lang="es">
+            Usamos Vercel Analytics, Google Analytics y PostHog para medir
+            visitas, lecturas de guías, lugares guardados, clics en mapas y
+            formularios enviados. La analítica está activada por defecto.
+            Google Analytics usa cookies y PostHog guarda un identificador en
+            tu navegador. Puedes desactivar la analítica al pie de la página.
+            Excluimos el texto de búsquedas y formularios de estos eventos y
+            no grabamos sesiones.
           </p>
           <h2>Unsubscribe</h2>
           <p>

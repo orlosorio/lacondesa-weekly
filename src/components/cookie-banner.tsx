@@ -1,27 +1,39 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import {
+  analyticsAllowed,
+  disableAnalytics,
+  recordLink,
+  recordPage,
+} from "@/lib/analytics";
 import { Analytics } from "@vercel/analytics/react";
 
 const subscribe = (notify: () => void) => {
   window.addEventListener("storage", notify);
   return () => window.removeEventListener("storage", notify);
 };
-const readChoice = () => {
-  try {
-    return localStorage.getItem("cookie-consent") !== "declined";
-  } catch {
-    return false;
-  }
-};
 
 export function CookieBanner({ es }: { es: boolean }) {
-  // Wait for the browser preference before mounting the existing cookieless counter.
-  const enabled = useSyncExternalStore(subscribe, readChoice, () => undefined);
+  const pathname = usePathname();
+  const enabled = useSyncExternalStore(
+    subscribe,
+    analyticsAllowed,
+    () => undefined,
+  );
+  useEffect(() => {
+    if (enabled === false) disableAnalytics();
+    if (!enabled) return;
+    recordPage();
+    document.addEventListener("click", recordLink, true);
+    return () => document.removeEventListener("click", recordLink, true);
+  }, [enabled, pathname]);
   const [failed, setFailed] = useState(false);
   function toggle() {
     try {
       localStorage.setItem("cookie-consent", enabled ? "declined" : "accepted");
+      if (enabled) disableAnalytics();
       // A fresh document also unloads an already injected analytics script.
       window.location.reload();
     } catch {
@@ -30,7 +42,15 @@ export function CookieBanner({ es }: { es: boolean }) {
   }
   return (
     <div className="cookie">
-      {enabled && <Analytics />}
+      {enabled && (
+        <Analytics
+          beforeSend={(event) => {
+            if (!analyticsAllowed()) return null;
+            const url = new URL(event.url, location.origin);
+            return { ...event, url: url.origin + url.pathname };
+          }}
+        />
+      )}
       <a href="/privacy">{es ? "Privacidad" : "Privacy"}</a>
       {enabled !== undefined && (
         <button aria-pressed={enabled} onClick={toggle}>

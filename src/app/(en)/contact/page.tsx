@@ -1,9 +1,10 @@
 "use client";
 
 import { IllustratedHeading } from "@/components/guide/illustration";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 
 const SUBJECT_OPTIONS = [
   "Feedback or comment",
@@ -27,8 +28,16 @@ export default function ContactPage() {
     "idle",
   );
   const [errorMessage, setErrorMessage] = useState("");
+  const started = useRef(false);
+
+  function recordStart() {
+    if (started.current || website) return;
+    started.current = true;
+    track("contact_form_started");
+  }
 
   const handleSubmit = async () => {
+    if (status === "loading") return;
     setErrorMessage("");
     const errs: string[] = [];
     if (!name.trim() || name.trim().length < 2) errs.push("Name");
@@ -46,6 +55,7 @@ export default function ContactPage() {
       return;
     }
 
+    recordStart();
     setStatus("loading");
     const res = await fetch("/api/contact", {
       method: "POST",
@@ -66,16 +76,17 @@ export default function ContactPage() {
     }
     const data = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
+    if (!res.ok || data?.success !== true) {
       setStatus("error");
       setErrorMessage(
-        typeof data.error === "string"
+        typeof data?.error === "string"
           ? data.error
           : "We couldn’t send your message. Please try again later.",
       );
       return;
     }
     setStatus("success");
+    if (!website) track("contact_submitted");
   };
 
   if (status === "success") {
@@ -116,7 +127,17 @@ export default function ContactPage() {
                 {errorMessage}
               </div>
             )}
-            <div className="space-y-6">
+            <div
+              className="space-y-6"
+              onInput={(event) => {
+                if (
+                  event.target instanceof HTMLInputElement &&
+                  event.target.id === "website-hp"
+                )
+                  return;
+                recordStart();
+              }}
+            >
               <div>
                 <label className={labelClass}>Name *</label>
                 <Input

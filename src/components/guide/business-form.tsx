@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { track } from "@/lib/analytics";
 import type { Lang } from "@/lib/guide/places";
 
 const options = {
@@ -56,6 +57,7 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const confirmation = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
   useEffect(() => {
     function fromHash() {
       const key = window.location.hash.slice(1);
@@ -70,11 +72,18 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
     if (state === "sent") confirmation.current?.focus();
   }, [state]);
 
+  function recordStart(requestKind: Kind) {
+    if (started.current) return;
+    started.current = true;
+    track("business_form_started", { request_kind: requestKind });
+  }
+
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state === "sending") return;
     setError("");
     const values = Object.fromEntries(new FormData(e.currentTarget));
+    if (!values.website) recordStart(kind);
     setState("sending");
     try {
       const response = await fetch("/api/business", {
@@ -82,8 +91,9 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, language: lang }),
       });
-      if (response.status === 201 && (await response.json()).success) {
+      if (response.status === 201 && (await response.json())?.success === true) {
         setState("sent");
+        if (!values.website) track("generate_lead", { request_kind: kind });
         return;
       }
       if (response.status === 429)
@@ -129,7 +139,10 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
         <button
           type="button"
           className="under"
-          onClick={() => setState("idle")}
+          onClick={() => {
+            started.current = false;
+            setState("idle");
+          }}
         >
           {es ? "Enviar otra solicitud" : "Send another request"}{" "}
           <ArrowUpRight size={16} />
@@ -156,7 +169,10 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
               name="kind"
               value={k}
               checked={kind === k}
-              onChange={() => setKind(k)}
+              onChange={() => {
+                recordStart(k);
+                setKind(k);
+              }}
             />
             <span>
               <strong>{options[k][lang][0]}</strong>
@@ -165,7 +181,18 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
           </label>
         ))}
       </fieldset>
-      <fieldset className="inquiry-fields" disabled={state === "sending"}>
+      <fieldset
+        className="inquiry-fields"
+        disabled={state === "sending"}
+        onInput={(event) => {
+          if (
+            event.target instanceof HTMLInputElement &&
+            event.target.type === "hidden"
+          )
+            return;
+          recordStart(kind);
+        }}
+      >
         <legend className="kicker">
           {es ? "Datos de contacto" : "Contact details"}
         </legend>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Check, Share2 } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 interface EmailSignupProps {
   lang?: "es" | "en";
@@ -24,14 +25,67 @@ export function EmailSignup({
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  const viewed = useRef(false);
+  const started = useRef(false);
+
+  const recordView = useCallback(() => {
+    if (viewed.current || document.visibilityState !== "visible") return;
+    const bounds = form.current?.getBoundingClientRect();
+    if (
+      !bounds?.width || !bounds.height ||
+      bounds.bottom <= 0 || bounds.top >= window.innerHeight ||
+      bounds.right <= 0 || bounds.left >= window.innerWidth
+    ) return;
+    viewed.current = true;
+    track("newsletter_viewed");
+  }, []);
+
+  useEffect(() => {
+    const node = form.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) recordView();
+        if (viewed.current) observer.disconnect();
+      },
+      { threshold: 0.01 },
+    );
+    const observeWhenVisible = () => {
+      observer.disconnect();
+      if (!viewed.current && document.visibilityState === "visible")
+        observer.observe(node);
+    };
+    observeWhenVisible();
+    document.addEventListener("visibilitychange", observeWhenVisible);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", observeWhenVisible);
+    };
+  }, [recordView]);
+
+  function recordStart() {
+    if (started.current) return;
+    recordView();
+    started.current = true;
+    track("newsletter_started");
+  }
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    recordStart();
+    setEmail(e.target.value);
+    if (status === "error") setStatus("idle");
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "loading") return;
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setStatus("error");
       setErrorMsg("Please enter a valid email address.");
       return;
     }
+    recordStart();
     setStatus("loading");
     setErrorMsg("");
     try {
@@ -41,12 +95,13 @@ export function EmailSignup({
         body: JSON.stringify({ email }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      if (!res.ok || data?.success !== true) {
         setStatus("error");
         setErrorMsg(typeof data?.error === "string" ? data.error : "Something went wrong. Try again.");
         return;
       }
       setStatus("success");
+      track("newsletter_subscribed");
     } catch {
       setStatus("error");
       setErrorMsg("Something went wrong. Try again.");
@@ -93,6 +148,7 @@ export function EmailSignup({
     return (
       <div className={`w-full ${className}`}>
         <form
+          ref={form}
           onSubmit={handleSubmit}
           className="flex gap-4 flex-col sm:flex-row"
         >
@@ -103,10 +159,7 @@ export function EmailSignup({
             required
             placeholder={es?"Tu correo electrónico":"Enter your email"}
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (status === "error") setStatus("idle");
-            }}
+            onChange={handleChange}
             className="w-[300px] max-w-full min-w-0 rounded-lg border bg-white border-border h-14 text-lg px-5 shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
           />
           <button
@@ -132,6 +185,7 @@ export function EmailSignup({
     return (
       <div className={`w-full ${className}`}>
         <form
+          ref={form}
           onSubmit={handleSubmit}
           className="flex w-[550px] max-w-full gap-3 flex-col sm:flex-row"
         >
@@ -142,10 +196,7 @@ export function EmailSignup({
             required
             placeholder={es?"Tu correo electrónico":"Enter your email"}
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (status === "error") setStatus("idle");
-            }}
+            onChange={handleChange}
             className="w-[300px] max-w-full min-w-0 rounded-md border bg-white border-border h-12 text-base px-4 shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
           />
           <button
@@ -175,6 +226,7 @@ export function EmailSignup({
   if (variant === "compact") {
     return (
       <form
+        ref={form}
         onSubmit={handleSubmit}
         className={`flex gap-2 ${className}`}
       >
@@ -185,10 +237,7 @@ export function EmailSignup({
             required
           placeholder={es?"Tu correo electrónico":"Enter your email"}
           value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (status === "error") setStatus("idle");
-          }}
+          onChange={handleChange}
           className="w-full min-w-0 rounded-md border bg-white border-border h-10 text-base px-3 shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
         />
         <button
@@ -217,6 +266,7 @@ export function EmailSignup({
       </p>
       <div className="w-full max-w-md">
         <form
+          ref={form}
           onSubmit={handleSubmit}
           className="flex gap-3 flex-row"
         >
@@ -227,10 +277,7 @@ export function EmailSignup({
             required
             placeholder={es?"Tu correo electrónico":"Enter your email"}
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (status === "error") setStatus("idle");
-            }}
+            onChange={handleChange}
             className="w-full min-w-0 rounded-md border bg-white border-border h-10 text-base px-3 shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
           />
           <button

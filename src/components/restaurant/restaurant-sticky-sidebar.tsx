@@ -61,6 +61,8 @@ export function RestaurantStickySidebar({ restaurant }: Props) {
           </Link>
           <Link
             href={mapsHref}
+            data-analytics="map_opened"
+            data-place-slug={restaurant.slug}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary"
@@ -138,6 +140,8 @@ export function RestaurantStickySidebar({ restaurant }: Props) {
             )}
             <Link
               href={mapsHref}
+              data-analytics="map_opened"
+              data-place-slug={restaurant.slug}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
