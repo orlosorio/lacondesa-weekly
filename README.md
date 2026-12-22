@@ -11,6 +11,8 @@ The paired routes are `/spots` and `/es/lugares` for places, plus `/lists` and `
 3. The site generates paths, related links, alternate language links and sitemap entries from these records. The English directory can also list published Sanity restaurants with photographs. Local records take precedence when the URLs match.
 4. After building and starting the app, run `node scripts/check-guide.mjs http://127.0.0.1:3000` to check all sitemap responses and the guide metadata, cross-links and structured data.
 
+For real photographs, follow the [editorial photography guide](docs/FOTOGRAFIA.md). Assign guide covers and place photographs in `src/lib/guide/photos.ts`.
+
 Illustrated covers are local WebPs in `public/images/postales`. Set `art` to the filename without the extension. The three homepage features also use a `-mobile.webp` crop. Neighborhood and place assignments live in `src/lib/guide/art.ts`. Use a landmark illustration only for its actual location. The journal uses `src/lib/blog-images.ts` to select illustrated covers by slug and keeps Sanity images for other entries. Profile photos and venue galleries stay separate.
 
 In `/studio`, use Journal for articles, People for interviews and Lists for additional English guides. Use slugs that are distinct from the bilingual guides. The other content types, authors and site settings remain available.

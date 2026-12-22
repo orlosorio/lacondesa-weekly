@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useEffect,
   useEffectEvent,
   useRef,
@@ -10,6 +11,7 @@ import {
 import { ArrowUpRight, Bookmark, Search, X } from "lucide-react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
+import { searchTerms } from "@/lib/guide/search";
 import type { Lang, Category } from "@/lib/guide/places";
 
 const savedKey = "lacondesa:saved";
@@ -94,17 +96,41 @@ export type Row = {
   area: string;
   category: Category;
   href: string;
+  /** Already normalized by Directory before serialization. */
   terms: string;
 };
 export type Option = { value: string; label: string };
 
-function normalize(s: string) {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
+const PlaceRow = memo(function PlaceRow({
+  row,
+  lang,
+  categories,
+  areas,
+}: {
+  row: Row;
+  lang: Lang;
+  categories: Option[];
+  areas: Option[];
+}) {
+  return (
+    <li>
+      <Link href={row.href} prefetch={false}>
+        <span>
+          <small>
+            {categories.find((c) => c.value === row.category)?.label} ·{" "}
+            {areas.find((a) => a.value === row.area)?.label || row.area}
+          </small>
+          <strong>
+            {row.name} <ArrowUpRight size={17} />
+          </strong>
+          <span>{row.address}</span>
+        </span>
+      </Link>
+      <Save lang={lang} name={row.name} slug={row.slug} />
+    </li>
+  );
+});
+
 export function Catalog({
   lang,
   rows,
@@ -143,15 +169,13 @@ export function Catalog({
   const area = fixed || params.get("neighborhood") || "";
   const category = params.get("category") || "";
   const savedOnly = params.get("saved") === "1";
-  const terms = normalize(q)
-    .split(/\s+/)
-    .filter((s) => !["la", "en", "de", "in", "the", "and", "y"].includes(s));
+  const terms = searchTerms(q);
   const matches = rows.filter(
     (r) =>
       (!area || r.area === area) &&
       (!category || category === r.category) &&
       (!savedOnly || saved.includes(r.slug)) &&
-      terms.every((t) => normalize(r.terms).includes(t)),
+      terms.every((t) => r.terms.includes(t)),
   );
   const resultCount = matches.length;
   const query = terms.join(" ");
@@ -268,25 +292,15 @@ export function Catalog({
         </p>
       )}
       <ul className="places">
-        {matches.map((r) => {
-          return (
-            <li key={r.href}>
-              <Link href={r.href} prefetch={false}>
-                <span>
-                  <small>
-                    {categories.find((c) => c.value === r.category)?.label} ·{" "}
-                    {areas.find((a) => a.value === r.area)?.label || r.area}
-                  </small>
-                  <strong>
-                    {r.name} <ArrowUpRight size={17} />
-                  </strong>
-                  <span>{r.address}</span>
-                </span>
-              </Link>
-              <Save lang={lang} name={r.name} slug={r.slug} />
-            </li>
-          );
-        })}
+        {matches.map((row) => (
+          <PlaceRow
+            key={row.href}
+            row={row}
+            lang={lang}
+            categories={categories}
+            areas={areas}
+          />
+        ))}
       </ul>
     </section>
   );

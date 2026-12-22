@@ -21,6 +21,7 @@ import {
 } from "@/lib/guide/guides";
 import { areaPath, businessPath } from "@/lib/guide/paths";
 import { getAllRestaurants } from "@/lib/restaurants-service";
+import { normalizeSearch } from "@/lib/guide/search";
 import { Catalog, type Row } from "./catalog";
 import { Crumbs, Cards, Areas, Heading, IndexData } from "./shared";
 
@@ -60,15 +61,17 @@ export default async function Directory({
     area: p.area,
     address: p.address,
     href: placePath(p, lang),
-    terms: [
-      p.name,
-      p.address,
-      areas[p.area].name,
-      p.area === "hipodromo" ? "Condesa" : "",
-      p.area.startsWith("roma") ? "Roma" : "",
-      aliases[p.category],
-      p.note[lang],
-    ].join(" "),
+    terms: normalizeSearch(
+      [
+        p.name,
+        p.address,
+        areas[p.area].name,
+        p.area === "hipodromo" ? "Condesa" : "",
+        p.area.startsWith("roma") ? "Roma" : "",
+        aliases[p.category],
+        p.note[lang],
+      ].join(" "),
+    ),
   }));
   if (!es) {
     for (const r of await getAllRestaurants()) {
@@ -87,12 +90,11 @@ export default async function Directory({
         area: r.neighborhood.slug,
         address: r.address.street,
         href: "/spots/" + r.neighborhood.slug + "/" + r.slug,
-        terms: [
-          r.name,
-          r.address.street,
-          r.neighborhood.name,
-          ...r.category,
-        ].join(" "),
+        terms: normalizeSearch(
+          [r.name, r.address.street, r.neighborhood.name, ...r.category].join(
+            " ",
+          ),
+        ),
       });
     }
   }
