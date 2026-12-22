@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/guide/places";
 import type { Photo } from "@/lib/guide/photos";
 import { Photograph } from "./photo";
-import Image from "next/image";
+import { ArtImage } from "@/components/guide/art-image";
 import { artPath } from "@/lib/guide/art";
 
 export function Illustration({
@@ -14,7 +14,7 @@ export function Illustration({
   priority?: boolean;
 }) {
   return (
-    <Image
+    <ArtImage
       className={className + " cover-" + art}
       src={artPath(art)}
       width={762}

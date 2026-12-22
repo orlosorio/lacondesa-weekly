@@ -4,7 +4,7 @@ import {
   IBM_Plex_Sans,
   IBM_Plex_Mono,
 } from "next/font/google";
-import { translations } from "@/lib/guide/paths";
+import { paths } from "@/lib/guide/paths";
 import type { Viewport } from "next";
 import "./globals.css";
 import "./home-editorial.css";
@@ -29,6 +29,7 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: "400",
+  preload: false,
   display: "swap",
 });
 
@@ -72,6 +73,10 @@ export function SiteLayout({
   children: React.ReactNode;
   lang: "es-MX" | "en";
 }) {
+  // The navigation only needs routes originating in this layout's language.
+  const translations = Object.fromEntries(
+    paths.map(({ en, es }) => (lang === "en" ? [en, es] : [es, en])),
+  );
   return (
     <html lang={lang}>
       <body

@@ -3,7 +3,7 @@
 import { Updated } from "./guide/updated";
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ArtImage } from "@/components/guide/art-image";
 
 export interface DisplayArticle {
   slug: string;
@@ -61,7 +61,7 @@ export function BlogPageContent({ articles }: BlogPageContentProps) {
             className="group block"
           >
             <div className="relative aspect-[16/10] overflow-hidden">
-              <Image
+              <ArtImage
                 src={article.image}
                 unoptimized={article.image.startsWith("/images/postales/")}
                 alt=""

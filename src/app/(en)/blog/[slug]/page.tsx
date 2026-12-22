@@ -7,7 +7,7 @@ import { publisher } from "@/lib/guide/publisher";
 import { JsonLd, Crumbs } from "@/components/guide/shared";
 import { origin } from "@/lib/guide/paths";
 import { notFound } from "next/navigation";
-import Image from "next/image";
+import { ArtImage } from "@/components/guide/art-image";
 import Link from "next/link";
 import { ArticleBody } from "@/components/portable-text";
 import { getArticleBySlug, getArticleSlugs, getArticles } from "@/sanity/fetch";
@@ -204,7 +204,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
           </header>
 
           <div className="relative aspect-[16/9] mb-12 overflow-hidden">
-            <Image
+            <ArtImage
               src={imageSrc}
               unoptimized={imageSrc.startsWith("/images/postales/")}
               alt={source.title}
@@ -240,7 +240,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   className="group block"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image
+                    <ArtImage
                       src={a.imageSrc}
                       unoptimized={a.imageSrc.startsWith("/images/postales/")}
                       alt={a.title}

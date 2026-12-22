@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, Menu, Search, X } from "lucide-react";
 
 export function Brand({ href }: { href: string }) {
   return (
-    <Link href={href} className="brand">
+    <Link prefetch={false} href={href} className="brand">
       <Image
         alt="La Condesa"
         width={455}
@@ -42,6 +42,7 @@ export function HomeNavigation({
   ];
   const navigation = links.map(([href, label]) => (
     <Link
+      prefetch={false}
       key={href}
       href={href}
       aria-current={
@@ -55,10 +56,15 @@ export function HomeNavigation({
   ));
   const extras = (
     <>
-      <Link className="newsletter-nav" href={home + "#newsletter"}>
+      <Link
+        prefetch={false}
+        className="newsletter-nav"
+        href={home + "#newsletter"}
+      >
         {es ? "Boletín" : "Newsletter"}
       </Link>
       <Link
+        prefetch={false}
         href={es ? "/es/negocios" : "/business"}
         aria-current={
           pathname === (es ? "/es/negocios" : "/business") ? "page" : undefined
@@ -70,6 +76,7 @@ export function HomeNavigation({
   );
   const language = (
     <Link
+      prefetch={false}
       className="language"
       href={translations[pathname] ?? (es ? "/" : "/es")}
       hrefLang={es ? "en" : "es"}
@@ -110,14 +117,14 @@ export function HomeNavigation({
               }}
             >
               {navigation}
-              <Link href={home + "#barrios"}>
+              <Link prefetch={false} href={home + "#barrios"}>
                 {es ? "Colonias" : "Neighborhoods"}
               </Link>
               {extras}
-              <Link href={es ? "/es/equipo" : "/team"}>
+              <Link prefetch={false} href={es ? "/es/equipo" : "/team"}>
                 {es ? "Equipo" : "Team"}
               </Link>
-              <Link href={es ? "/es/nosotros" : "/about"}>
+              <Link prefetch={false} href={es ? "/es/nosotros" : "/about"}>
                 {es ? "Nosotros" : "About"}
               </Link>
             </nav>

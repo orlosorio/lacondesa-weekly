@@ -175,12 +175,16 @@ export function PlacePage({ p, lang }: { p: Place; lang: Lang }) {
           </h2>
           <p>{pairing.note[lang]}</p>
         </div>
-        <Link className="under" href={areaPath(p.area, lang)}>
+        <Link prefetch={false} className="under" href={areaPath(p.area, lang)}>
           {es ? "Explora" : "Explore"} {areas[p.area].name} ↗
         </Link>
       </aside>
       {!["parks", "landmarks"].includes(p.category) && (
-        <Link className="under business-link" href={businessPath(lang)}>
+        <Link
+          prefetch={false}
+          className="under business-link"
+          href={businessPath(lang)}
+        >
           {lang === "es"
             ? "¿Es tu negocio? Solicita una actualización"
             : "Is this your business? Request an update"}{" "}
@@ -308,7 +312,11 @@ export function GuidePage({ g, lang }: { g: Guide; lang: Lang }) {
               <li key={p.slug}>
                 <span className="number">{String(i + 1).padStart(2, "0")}</span>
                 <div>
-                  <Link className="kicker" href={areaPath(p.area, lang)}>
+                  <Link
+                    prefetch={false}
+                    className="kicker"
+                    href={areaPath(p.area, lang)}
+                  >
                     {areas[p.area].name}
                   </Link>
                   <h2>

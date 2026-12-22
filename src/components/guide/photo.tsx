@@ -2,7 +2,11 @@ import Image from "next/image";
 import { photoSrc, type Photo } from "@/lib/guide/photograph";
 import type { Lang } from "@/lib/guide/places";
 
+import variants from "@/lib/guide/display-images.json";
+const displayPhotos = new Set(variants.photos);
+
 type Props = {
+  onReady?: () => void;
   photo: Photo;
   lang: Lang;
   neighborhood?: boolean;
@@ -14,12 +18,32 @@ export function PhotoImage({
   photo,
   lang,
   priority = false,
+  onReady,
   className,
 }: Props) {
   const thumbnail =
     className === "card-art" || className === "topic-illustration";
   return (
     <picture>
+      {onReady && variants.wide.includes(photo.file) && (
+        <source
+          type="image/avif"
+          media="(min-width: 931px)"
+          sizes="min(52.2vw, 812px)"
+          srcSet={`/images/display/${photo.file}.avif 720w, /images/display/${photo.file}-wide.avif 1440w`}
+        />
+      )}
+      {displayPhotos.has(photo.file) && (
+        <source
+          type="image/avif"
+          media={
+            thumbnail
+              ? undefined
+              : "(max-width: 740px), (min-width: 931px) and (max-resolution: 1.1dppx)"
+          }
+          srcSet={"/images/display/" + photo.file + ".avif"}
+        />
+      )}
       {!thumbnail && (
         <source media="(max-width: 740px)" srcSet={photoSrc(photo, true)} />
       )}
@@ -35,8 +59,10 @@ export function PhotoImage({
         width={thumbnail ? Math.round(photo.width / 2) : photo.width}
         height={thumbnail ? Math.round(photo.height / 2) : photo.height}
         style={{ objectPosition: "center " + photo.focus + "%" }}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        onLoad={onReady}
+        onError={onReady}
+        loading={priority || onReady ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "low"}
         unoptimized
       />
     </picture>

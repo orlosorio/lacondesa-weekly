@@ -56,7 +56,7 @@ export function Crumbs({
             {name}
           </span>
         ) : (
-          <Link key={href} href={href}>
+          <Link prefetch={false} key={href} href={href}>
             {name}
             <ChevronRight size={13} />
           </Link>
@@ -200,7 +200,7 @@ export function Areas({ lang }: { lang: Lang }) {
       </Heading>
       <div className="area-grid">
         {areaKeys.map((key) => (
-          <Link key={key} href={areaPath(key, lang)}>
+          <Link prefetch={false} key={key} href={areaPath(key, lang)}>
             <Illustration
               className="area-art"
               art={key === "roma-sur" ? "tacos" : areaArt[key]}

@@ -63,12 +63,16 @@ export function Footer() {
           <Brand href={es ? "/es" : "/"} />
           <p className="footer-editors">
             <Link
+              prefetch={false}
               href={es ? "/es/equipo/orlando-osorio" : "/team/orlando-osorio"}
             >
               Orlando Osorio
             </Link>{" "}
             {es ? "y" : "&"}{" "}
-            <Link href={es ? "/es/equipo/monica-belot" : "/team/monica-belot"}>
+            <Link
+              prefetch={false}
+              href={es ? "/es/equipo/monica-belot" : "/team/monica-belot"}
+            >
               Mónica Belot
             </Link>
           </p>
@@ -88,7 +92,7 @@ export function Footer() {
         </div>
         <nav aria-label={es ? "Pie de página" : "Footer"}>
           {links.map(([href, label]) => (
-            <Link href={href} key={href}>
+            <Link prefetch={false} href={href} key={href}>
               {label}
             </Link>
           ))}

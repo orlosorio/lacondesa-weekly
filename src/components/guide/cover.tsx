@@ -19,10 +19,17 @@ type Story = {
 
 export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
   const [current, setCurrent] = useState(0);
+  const [prepareSlides, setPrepareSlides] = useState(false);
+  const requested = useRef(0);
+  const loaded = useRef(new Set([0]));
   const start = useRef<{ x: number; y: number } | null>(null);
   const es = lang === "es";
   function move(delta: number) {
-    setCurrent((i) => (i + delta + stories.length) % stories.length);
+    const index = (requested.current + delta + stories.length) % stories.length;
+    requested.current = index;
+    setPrepareSlides(true);
+    // Keep the picture, title and link together while a new slide loads.
+    if (loaded.current.has(index)) setCurrent(index);
   }
   return (
     <section
@@ -59,7 +66,17 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
               key={s.href}
               aria-hidden={i !== current}
             >
-              <PhotoImage photo={s.photo} lang={lang} priority={i === 0} />
+              {(i === 0 || prepareSlides) && (
+                <PhotoImage
+                  photo={s.photo}
+                  lang={lang}
+                  priority={i === 0}
+                  onReady={() => {
+                    loaded.current.add(i);
+                    if (requested.current === i) setCurrent(i);
+                  }}
+                />
+              )}
             </div>
           ))}
         </Link>
@@ -67,7 +84,11 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
       </figure>
       <div className="cover-layout">
         <div aria-live="polite" aria-atomic className="cover-copy">
-          <Link href={stories[current].neighborhood} className="cover-location">
+          <Link
+            prefetch={false}
+            href={stories[current].neighborhood}
+            className="cover-location"
+          >
             {stories[current].district}
           </Link>
           <Link href={stories[current].href} className="feature-link">
@@ -81,7 +102,11 @@ export function Cover({ stories, lang }: { stories: Story[]; lang: Lang }) {
             </span>
           </Link>
         </div>
-        <div className="issue-controls">
+        <div
+          className="issue-controls"
+          onPointerEnter={() => setPrepareSlides(true)}
+          onFocus={() => setPrepareSlides(true)}
+        >
           <button
             type="button"
             onClick={() => move(-1)}

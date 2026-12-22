@@ -81,7 +81,7 @@ export default function GuideHome({ lang }: { lang: Lang }) {
       <section className="band selection" id="guides">
         <div className="section-heading">
           <h2>{es ? "Nuestra selección" : "Selected guides"}</h2>
-          <Link className="under" href={listsPath(lang)}>
+          <Link prefetch={false} className="under" href={listsPath(lang)}>
             {es ? "Ver todas" : "All guides"} <ArrowUpRight size={16} />
           </Link>
         </div>
@@ -91,13 +91,13 @@ export default function GuideHome({ lang }: { lang: Lang }) {
         <div>
           <div className="section-heading">
             <h2>{es ? "Por colonia" : "Neighborhoods"}</h2>
-            <Link className="under" href={directoryPath(lang)}>
+            <Link prefetch={false} className="under" href={directoryPath(lang)}>
               {es ? "Directorio" : "Directory"} <ArrowUpRight size={16} />
             </Link>
           </div>
           <div className="district-list">
             {areaKeys.map((area) => (
-              <Link key={area} href={areaPath(area, lang)}>
+              <Link prefetch={false} key={area} href={areaPath(area, lang)}>
                 {areas[area].name}
                 <ArrowUpRight size={18} strokeWidth={1.3} />
               </Link>
@@ -128,13 +128,13 @@ export default function GuideHome({ lang }: { lang: Lang }) {
             ctaText={es ? "Suscríbeme" : "Subscribe"}
             lang={lang}
           />
-          <Link href="/archive">
+          <Link prefetch={false} href="/archive">
             {es ? "Archivo en inglés" : "Browse the archive"} ↗
           </Link>
         </div>
       </section>
       <aside className="business-invite">
-        <Link className="under" href={businessPath(lang)}>
+        <Link prefetch={false} className="under" href={businessPath(lang)}>
           {es
             ? "¿Tienes un negocio en el barrio? Escríbenos"
             : "Run a local business? Get in touch"}{" "}
