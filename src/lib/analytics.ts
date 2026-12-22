@@ -110,14 +110,18 @@ function initGoogle() {
     // eslint-disable-next-line prefer-rest-params
     window.dataLayer!.push(arguments);
   };
-  window.gtag("js", new Date());
-  window.gtag("config", gaId, {
+  // This Google tag can emit a default view as soon as it handles "js".
+  // Apply the URL and privacy rules before that first hit, including on full reloads.
+  const settings = {
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     page_location: location.origin + pageInfo().pathname,
     page_referrer: referrer,
-  });
+  };
+  window.gtag("set", settings);
+  window.gtag("js", new Date());
+  window.gtag("config", gaId, settings);
   const script = document.createElement("script");
   script.async = true;
   script.src =
