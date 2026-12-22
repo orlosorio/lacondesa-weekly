@@ -4,51 +4,28 @@ import { editors, editorFor } from "@/lib/guide/editors";
 import { meta, editorMeta } from "@/lib/guide/metadata";
 import { publisher } from "@/lib/guide/publisher";
 import { JsonLd } from "@/components/guide/shared";
-import { getBlogPostImageUrl } from "@/lib/blog-images";
+import { articles } from "@/content/journal";
+import { members, memberFor, type TeamMember } from "@/content/team";
+import { artPath } from "@/lib/guide/art";
+import { origin } from "@/lib/guide/paths";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { PortableText } from "@portabletext/react";
+import { ArticleBody } from "@/components/article-body";
 import { Twitter, Instagram, Linkedin, Globe } from "lucide-react";
-import {
-  getTeamMemberBySlug,
-  getTeamMembers,
-  getAuthorContent,
-} from "@/sanity/fetch";
-import { urlFor } from "@/sanity/image";
-import { portableTextComponents } from "@/components/portable-text";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 60;
-
-function buildDescription(
-  member: Awaited<ReturnType<typeof getTeamMemberBySlug>>,
-): string | undefined {
-  if (!member) return undefined;
-  if (member.tagline?.trim()) return member.tagline.trim();
-  if (Array.isArray(member.fullBio) && member.fullBio.length > 0) {
-    const firstBlock = member.fullBio[0] as { children?: { text?: string }[] };
-    const text =
-      firstBlock?.children
-        ?.map((c) => c.text || "")
-        .join(" ")
-        .trim() || "";
-    if (text) return text.length > 160 ? `${text.slice(0, 157)}...` : text;
-  }
-  return member.bio ?? undefined;
+function buildDescription(member: TeamMember) {
+  const bio = member.fullBio?.[0]?.trim();
+  return member.tagline?.trim() || bio || member.bio || member.name;
 }
 
-export async function generateStaticParams() {
-  const members = await getTeamMembers();
-  return [
-    ...new Set([
-      ...editors.map((e) => e.slug),
-      ...members.flatMap((m) => (m.slug ? [m.slug] : [])),
-    ]),
-  ].map((slug) => ({ slug }));
+export function generateStaticParams() {
+  const slugs = new Set([...editors, ...members].map((m) => m.slug));
+  return Array.from(slugs, (slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -57,24 +34,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const editor = editorFor(slug);
   if (editor) return editorMeta(editor, "en");
-  const member = await getTeamMemberBySlug(slug);
+  const member = memberFor(slug);
   if (!member) notFound();
-  const portrait =
-    member.photo && typeof member.photo === "object"
-      ? urlFor(member.photo)
-          .width(1200)
-          .height(630)
-          .fit("crop")
-          .format("jpg")
-          .url()
-      : undefined;
   return meta(
     "en",
     "/team/" + slug,
     member.name + " · " + member.role,
-    buildDescription(member) || member.name,
+    buildDescription(member),
     "profile",
-    portrait,
+    member.shareImage ? origin + member.shareImage : undefined,
   );
 }
 
@@ -98,24 +66,13 @@ export default async function TeamMemberPage({ params }: PageProps) {
   const { slug } = await params;
   const editor = editorFor(slug);
   if (editor) return <EditorPage lang="en" editor={editor} />;
-  const member = await getTeamMemberBySlug(slug);
+  const member = memberFor(slug);
   if (!member) notFound();
 
-  const [content] = await Promise.all([getAuthorContent(member._id)]);
-  const allPieces = [...content.listicles, ...content.articles];
+  const allPieces = articles.filter((article) => article.author === slug);
   const piecesCount = allPieces.length;
-
-  const photoUrl =
-    member.photo && typeof member.photo === "object"
-      ? urlFor(member.photo).width(900).height(900).quality(85).url()
-      : null;
-  const photoAlt =
-    member.photo &&
-    typeof member.photo === "object" &&
-    "alt" in member.photo &&
-    typeof (member.photo as { alt?: string }).alt === "string"
-      ? (member.photo as { alt: string }).alt
-      : `${member.name}, ${member.role}`;
+  const photoUrl = member.photo;
+  const photoAlt = member.alt || member.name + ", " + member.role;
 
   const currentYear = new Date().getFullYear();
   const yearsCovering =
@@ -141,16 +98,12 @@ export default async function TeamMemberPage({ params }: PageProps) {
     jobTitle: member.role,
     description,
     url: profileUrl,
-    image: photoUrl,
+    image: origin + photoUrl,
     memberOf: publisher,
     ...(sameAs.length ? { sameAs } : {}),
   };
 
-  const featured = (
-    member.featuredWork && member.featuredWork.length > 0
-      ? member.featuredWork
-      : allPieces
-  ).slice(0, 6);
+  const featured = allPieces.slice(0, 6);
 
   return (
     <main className="min-h-screen bg-background pt-20 lg:pt-24">
@@ -281,14 +234,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
             </h2>
             {member.fullBio && member.fullBio.length > 0 ? (
               <div className="prose-condesa max-w-none text-muted-foreground">
-                <PortableText
-                  value={
-                    member.fullBio as Parameters<
-                      typeof PortableText
-                    >[0]["value"]
-                  }
-                  components={portableTextComponents}
-                />
+                <ArticleBody body={member.fullBio} />
               </div>
             ) : (
               <p className="text-muted-foreground leading-relaxed">
@@ -305,14 +251,12 @@ export default async function TeamMemberPage({ params }: PageProps) {
               Credentials &amp; background
             </h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              {member.credentials.map((c, idx) =>
-                c?.credential ? (
-                  <li key={`${c.credential}-${idx}`} className="flex gap-2">
-                    <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-primary" />
-                    <span>{c.credential}</span>
-                  </li>
-                ) : null,
-              )}
+              {member.credentials.map((credential) => (
+                <li key={credential} className="flex gap-2">
+                  <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-primary" />
+                  <span>{credential}</span>
+                </li>
+              ))}
             </ul>
           </section>
         )}
@@ -337,24 +281,11 @@ export default async function TeamMemberPage({ params }: PageProps) {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {featured.map((item) => {
-                const href =
-                  item._type === "listicle"
-                    ? `/lists/${item.slug}`
-                    : `/blog/${item.slug}`;
-                const image =
-                  item.heroImage ??
-                  item.image ??
-                  (item as { heroImageUrl?: unknown }).heroImageUrl;
-                const cardImage =
-                  item._type !== "listicle"
-                    ? getBlogPostImageUrl(item.slug, image, 600)
-                    : image && typeof image === "object"
-                      ? urlFor(image).width(600).height(400).quality(80).url()
-                      : null;
-
+                const href = "/blog/" + item.slug;
+                const cardImage = artPath(item.art);
                 return (
                   <Link
-                    key={item._id}
+                    key={item.slug}
                     href={href}
                     className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm hover:shadow-lg transition-shadow"
                   >
@@ -375,8 +306,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
                     )}
                     <div className="p-4">
                       <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground mb-1">
-                        {item.category ||
-                          (item._type === "listicle" ? "List" : "Story")}
+                        {item.category || "Story"}
                       </p>
                       <h3 className="font-serif text-lg font-semibold text-foreground group-hover:underline underline-offset-4 decoration-[1px]">
                         {item.title}
@@ -400,12 +330,9 @@ export default async function TeamMemberPage({ params }: PageProps) {
             </h2>
             <ul className="space-y-3 text-sm text-muted-foreground">
               {allPieces.map((item) => {
-                const href =
-                  item._type === "listicle"
-                    ? `/lists/${item.slug}`
-                    : `/blog/${item.slug}`;
+                const href = "/blog/" + item.slug;
                 return (
-                  <li key={item._id}>
+                  <li key={item.slug}>
                     <Link
                       href={href}
                       className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 hover:text-foreground"
@@ -414,8 +341,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
                         {item.title}
                       </span>
                       <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                        {item.category ||
-                          (item._type === "listicle" ? "List" : "Story")}
+                        {item.category || "Story"}
                       </span>
                     </Link>
                   </li>

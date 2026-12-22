@@ -1,100 +1,48 @@
-import { client } from "@/sanity/client";
-import {
-  allPublishedRestaurantsQuery,
-  restaurantBySlugsQuery,
-} from "@/sanity/queries";
+import { restaurantProfiles } from "@/content/collections";
 import type { Restaurant } from "@/types/restaurant";
 import { slugifyCategory } from "@/lib/restaurant-slug";
-import {
-  mapSanityRestaurant,
-  type SanityRestaurantDoc,
-} from "@/lib/map-sanity-restaurant";
 
-function isSanityConfigured(): boolean {
-  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
-  return !!projectId && projectId !== "your-project-id";
+export function getAllRestaurants() {
+  return restaurantProfiles.filter((r) => r.images.length > 0);
 }
 
-function mapList(raw: SanityRestaurantDoc[]): Restaurant[] {
-  return raw.map(mapSanityRestaurant).filter((r): r is Restaurant => r != null);
-}
-
-/** Only list published CMS profiles. The guide supplies its own verified directory. */
-export async function getAllRestaurants(): Promise<Restaurant[]> {
-  if (!isSanityConfigured()) return [];
-
-  try {
-    const raw = await client.fetch<SanityRestaurantDoc[]>(
-      allPublishedRestaurantsQuery,
-      {},
-      { next: { revalidate: 120 } }
-    );
-    return mapList(raw ?? []);
-  } catch {
-    return [];
-  }
-}
-
-export async function getRestaurantBySlugs(
+export function getRestaurantBySlugs(
   neighborhoodSlug: string,
-  restaurantSlug: string
-): Promise<Restaurant | undefined> {
-  const n = neighborhoodSlug.toLowerCase();
-  const s = restaurantSlug.toLowerCase();
-
-  if (isSanityConfigured()) {
-    try {
-      const doc = await client.fetch<SanityRestaurantDoc | null>(
-        restaurantBySlugsQuery,
-        { neighborhoodSlug: n, restaurantSlug: s },
-        { next: { revalidate: 120 } }
-      );
-      if (doc) {
-        const mapped = mapSanityRestaurant(doc);
-        if (mapped) return mapped;
-      }
-    } catch {
-      /* Unavailable CMS record */
-    }
-  }
-
-  return undefined;
-}
-
-export async function getRestaurantsByNeighborhood(
-  neighborhoodSlug: string
-): Promise<Restaurant[]> {
-  const s = neighborhoodSlug.toLowerCase();
-  const all = await getAllRestaurants();
-  return all.filter((r) => r.neighborhood.slug === s);
-}
-
-export async function getRestaurantsByCategorySlug(
-  categorySlug: string
-): Promise<Restaurant[]> {
-  const target = categorySlug.toLowerCase();
-  const all = await getAllRestaurants();
-  return all.filter((r) =>
-    r.category.some((c) => slugifyCategory(c) === target)
+  restaurantSlug: string,
+) {
+  return getAllRestaurants().find(
+    (r) =>
+      r.neighborhood.slug === neighborhoodSlug.toLowerCase() &&
+      r.slug === restaurantSlug.toLowerCase(),
   );
 }
 
-export async function getNearbyRestaurants(
+export function getRestaurantsByCategorySlug(
+  categorySlug: string,
+): Restaurant[] {
+  const target = categorySlug.toLowerCase();
+  const all = getAllRestaurants();
+  return all.filter((r) =>
+    r.category.some((c) => slugifyCategory(c) === target),
+  );
+}
+
+export function getNearbyRestaurants(
   restaurant: Restaurant,
-  limit = 3
-): Promise<Restaurant[]> {
-  const all = await getAllRestaurants();
+  limit = 3,
+): Restaurant[] {
+  const all = getAllRestaurants();
   return all
     .filter(
       (r) =>
         r.id !== restaurant.id &&
-        r.neighborhood.slug === restaurant.neighborhood.slug
+        r.neighborhood.slug === restaurant.neighborhood.slug,
     )
     .slice(0, limit);
 }
 
-export async function getAllCategorySlugs(): Promise<string[]> {
-  const all = await getAllRestaurants();
+export function getAllCategorySlugs(): string[] {
+  const all = getAllRestaurants();
   const set = new Set<string>();
   for (const r of all) {
     for (const c of r.category) {

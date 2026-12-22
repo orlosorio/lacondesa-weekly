@@ -15,16 +15,13 @@ import {
 } from "./places";
 import { authorPath, editors } from "./editors";
 import { areaPath, businessPath, origin } from "./paths";
-import { getArticles, getTeamMembers } from "@/sanity/fetch";
+import { articles } from "@/content/journal";
+import { members } from "@/content/team";
 
 function link(title: string, path: string) {
   return "[" + title.replace(/[\[\]]/g, "") + "](" + origin + path + ")";
 }
-export async function machineText(full: boolean) {
-  const [articles, members] = await Promise.all([
-    getArticles(),
-    getTeamMembers(),
-  ]);
+export function machineText(full: boolean) {
   const out = [
     "# La Condesa",
     "",
@@ -48,12 +45,7 @@ export async function machineText(full: boolean) {
         link(e.role.en, authorPath(e.slug, "en")),
     ),
     ...members
-      .filter(
-        (m) =>
-          m.slug &&
-          !m._id.startsWith("placeholder") &&
-          !editors.some((e) => e.slug === m.slug),
-      )
+      .filter((m) => !editors.some((e) => e.slug === m.slug))
       .map((m) => "- " + link(m.name, "/team/" + m.slug)),
     "- " +
       link("Para negocios", businessPath("es")) +
@@ -66,9 +58,7 @@ export async function machineText(full: boolean) {
     "## Journal and newsletter",
     "",
     "- " + link("The journal", "/blog"),
-    ...(articles.sanityArticles ?? [])
-      .filter((a) => a.slug && a.hasBody)
-      .map((a) => "- " + link(a.title, "/blog/" + a.slug)),
+    ...articles.map((a) => "- " + link(a.title, "/blog/" + a.slug)),
     "- " + link("La Condesa Weekly", "/subscribe"),
     "- " + link("Archive", "/archive"),
   ];

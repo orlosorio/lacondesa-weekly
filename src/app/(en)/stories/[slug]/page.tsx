@@ -6,19 +6,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoriesPullQuote } from "@/components/stories/stories-pull-quote";
-import {
-  storyHeroImageUrl,
-  storyNextBgImageUrl,
-  storySecondaryImageUrl,
-} from "@/lib/story-images";
-import { defaultMetadata } from "@/lib/metadata";
-import { client } from "@/sanity/client";
-import {
-  allHistoriaSlugsQuery,
-  historiaBySlugQuery,
-  nextHistoriaQuery,
-} from "@/sanity/queries";
-import type { HistoriaCategory, HistoriaDetail, HistoriaNextTeaser } from "@/types/historia";
+import { stories } from "@/content/collections";
+import type { HistoriaCategory } from "@/types/historia";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -31,18 +20,14 @@ const CATEGORY_UI: Record<HistoriaCategory, string> = {
   project: "Project",
 };
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const rows = await client.fetch<{ slug: string }[]>(allHistoriaSlugsQuery);
-  return (rows ?? []).map((r) => ({ slug: r.slug }));
+export function generateStaticParams() {
+  return stories.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const historia = await client.fetch<HistoriaDetail | null>(historiaBySlugQuery, { slug });
-  if (!historia) return defaultMetadata;
-
+  const historia = stories.find((entry) => entry.slug === slug);
+  if (!historia) notFound();
   return meta("en","/stories/"+slug,historia.name+" · Stories from La Condesa",historia.tagline || "People and places in Mexico City","article");
 }
 
@@ -55,18 +40,11 @@ function formatYears(n: number | undefined) {
 
 export default async function StoryProfilePage({ params }: PageProps) {
   const { slug } = await params;
-  const historia = await client.fetch<HistoriaDetail | null>(historiaBySlugQuery, { slug });
-  if (!historia) notFound();
-
-  const currentPublishedAt = historia.publishedAt ?? historia._createdAt;
-  const nextHistoria =
-    currentPublishedAt != null
-      ? await client.fetch<HistoriaNextTeaser | null>(nextHistoriaQuery, {
-          currentPublishedAt,
-        })
-      : null;
-
-  const heroUrl = storyHeroImageUrl(historia.heroPhoto);
+  const index = stories.findIndex((entry) => entry.slug === slug);
+  if (index === -1) notFound();
+  const historia = stories[index];
+  const nextHistoria = stories[index + 1];
+  const heroUrl = historia.heroPhoto;
   const catLabel = CATEGORY_UI[historia.category] ?? historia.category;
 
   return (
@@ -134,7 +112,7 @@ export default async function StoryProfilePage({ params }: PageProps) {
 
       <section className="stories-qa" aria-label="Interview">
         {historia.interview?.map((pair, index) => (
-          <div key={pair._key ?? index} className="stories-qa-pair">
+          <div key={index} className="stories-qa-pair">
             <p className="stories-qa__q stories-label">{pair.question}</p>
             <p className="stories-qa__a">{pair.answer}</p>
           </div>
@@ -145,7 +123,7 @@ export default async function StoryProfilePage({ params }: PageProps) {
         <section className="stories-strip-wrap" aria-label="More photos">
           <div className="stories-strip">
             {historia.secondaryPhotos.map((photo, i) => {
-              const url = storySecondaryImageUrl(photo);
+              const url = photo;
               if (!url) return null;
               return (
                 <div key={i} className="stories-strip__item">
@@ -166,9 +144,9 @@ export default async function StoryProfilePage({ params }: PageProps) {
       {nextHistoria?.slug ? (
         <section className="stories-next" aria-label="Next story">
           <Link href={`/stories/${nextHistoria.slug}`} className="stories-next__link">
-            {storyNextBgImageUrl(nextHistoria.heroPhoto) ? (
+            {nextHistoria.heroPhoto ? (
               <Image
-                src={storyNextBgImageUrl(nextHistoria.heroPhoto)!}
+                src={nextHistoria.heroPhoto}
                 alt=""
                 fill
                 className="stories-next__bg"

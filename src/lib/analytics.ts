@@ -51,7 +51,7 @@ function pageInfo() {
   // Never send the search string, hash or arbitrary free-form 404 paths.
   const path = location.pathname;
   const parts = path.split("/").filter(Boolean);
-  const spanish = parts[0] === "es" || parts[0] === "historias";
+  const spanish = ["es", "historias", "nueva-apertura"].includes(parts[0]);
   if (parts[0] === "es") parts.shift();
   const [root, slug, place] = parts;
   const safe =
@@ -77,7 +77,6 @@ function pageInfo() {
       "terms",
       "privacy",
       "categoria",
-      "wall-of-love",
       "submit",
       "advertise",
       "nueva-apertura",
@@ -187,12 +186,7 @@ function loadPostHog() {
 }
 
 export function track(event: EventName, details: Details = {}) {
-  if (
-    typeof window === "undefined" ||
-    !analyticsAllowed() ||
-    /^\/studio(?:\/|$)/.test(location.pathname)
-  )
-    return;
+  if (typeof window === "undefined" || !analyticsAllowed()) return;
   const { pathname, ...context } = pageInfo();
   const url = location.origin + pathname;
   const props = { ...context, ...details };

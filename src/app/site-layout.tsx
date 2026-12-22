@@ -77,6 +77,9 @@ export function SiteLayout({
   const translations = Object.fromEntries(
     paths.map(({ en, es }) => (lang === "en" ? [en, es] : [es, en])),
   );
+  // Both submission pages are intentionally excluded from the sitemap.
+  if (lang === "en") translations["/submit"] = "/nueva-apertura";
+  else translations["/nueva-apertura"] = "/submit";
   return (
     <html lang={lang}>
       <body

@@ -59,6 +59,8 @@ export default function ContactPage() {
     setStatus("loading");
     const res = await fetch("/api/contact", {
       method: "POST",
+      mode: "same-origin",
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: name.trim(),

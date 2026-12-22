@@ -42,7 +42,7 @@ const aliases: Record<Category, string> = {
   dessert: "neveria nieves helado heladeria ice cream",
   services: "barber barbershop barbería corte",
 };
-export default async function Directory({
+export default function Directory({
   lang,
   area,
 }: {
@@ -74,7 +74,7 @@ export default async function Directory({
     ),
   }));
   if (!es) {
-    for (const r of await getAllRestaurants()) {
+    for (const r of getAllRestaurants()) {
       if (
         (area && area !== r.neighborhood.slug) ||
         rows.some((row) => row.slug === r.slug)

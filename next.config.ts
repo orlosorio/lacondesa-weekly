@@ -4,6 +4,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/wall-of-love",
+        destination: "/spots",
+        permanent: true,
+      },
+      {
+        source: "/es/wall-of-love",
+        destination: "/es/lugares",
+        permanent: true,
+      },
+      {
         source: "/spots/condesa/cafe-milpa",
         destination: "/lists/best-coffee-shops-condesa",
         permanent: true,
@@ -30,10 +40,6 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
       },
     ],
   },

@@ -2,8 +2,8 @@ import { articleDates } from "@/lib/guide/dates";
 import { meta } from "@/lib/guide/metadata";
 import { IllustratedHeading } from "@/components/guide/illustration";
 
-import { getArticles } from "@/sanity/fetch";
-import { getBlogPostImageUrl } from "@/lib/blog-images";
+import { articles } from "@/content/journal";
+import { artPath } from "@/lib/guide/art";
 import { Crumbs, IndexData } from "@/components/guide/shared";
 import { BlogPageContent } from "@/components/blog-page-content";
 
@@ -14,22 +14,15 @@ export const metadata = meta(
   "Dispatches on coffee, restaurants, culture and everyday life in Condesa and Roma Norte, Mexico City.",
 );
 
-export default async function BlogPage() {
-  const { articles, sanityArticles, usingSanity } = await getArticles();
-
-  const displayArticles = (usingSanity ? (sanityArticles ?? []) : articles).map(
-    (a) => {
-      const slug = a.slug as string;
-      return {
-        slug,
-        title: a.title,
-        excerpt: a.excerpt,
-        category: a.category,
-        date: articleDates(a.date, a._updatedAt).dateModified,
-        image: getBlogPostImageUrl(slug, a.image, 800),
-      };
-    },
-  );
+export default function BlogPage() {
+  const displayArticles = articles.map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt,
+    category: a.category,
+    date: articleDates(a.date, a.updated).dateModified,
+    image: artPath(a.art),
+  }));
 
   return (
     <main className="guide shell interior journal-index" lang="en">

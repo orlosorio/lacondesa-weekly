@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { ArrowUp } from "lucide-react";
 import type { HistoriaCategory, HistoriaListItem } from "@/types/historia";
-import { storyCardImageUrl } from "@/lib/story-images";
 
 const FILTERS: { id: "all" | HistoriaCategory; label: string }[] = [
   { id: "all", label: "All" },
@@ -88,10 +87,10 @@ export function StoriesCollectionClient({
           </p>
         ) : (
           filtered.map((h, index) => {
-            const originalIndex = historias.findIndex((x) => x._id === h._id);
+            const originalIndex = historias.findIndex((x) => x.slug === h.slug);
             return (
               <StoryCard
-                key={h._id}
+                key={h.slug}
                 historia={h}
                 listIndex={index}
                 isFeatured={Boolean(h.featured) || (originalIndex + 1) % 5 === 0}
@@ -129,7 +128,7 @@ function StoryCard({
   isFeatured: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const src = storyCardImageUrl(historia.heroPhoto);
+  const src = historia.heroPhoto;
 
   useEffect(() => {
     const el = wrapRef.current;

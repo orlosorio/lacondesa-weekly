@@ -1,47 +1,31 @@
-/**
- * In-memory rate limit by IP. Best-effort on serverless (per-instance).
- * Keys: IP string. Values: array of timestamps (ms).
- */
-const store = new Map<string, number[]>();
+// Per-instance protection. Contact and business requests share an allowance,
+// while openings have a separate window. Failed deliveries release their slot.
+function createLimit(maximum: number, windowMs: number) {
+  const slots = new Map<string, Set<{ expires: number }>>();
+  return (request: Request) => {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+      request.headers.get("x-real-ip")?.trim() ||
+      "unknown";
+    const now = Date.now();
+    for (const [address, entries] of slots) {
+      for (const entry of entries) {
+        if (entry.expires <= now) entries.delete(entry);
+      }
+      if (!entries.size) slots.delete(address);
+    }
 
-const TEN_MINUTES_MS = 10 * 60 * 1000;
-const ONE_HOUR_MS = 60 * 60 * 1000;
-
-function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp;
-  return "unknown";
+    const entries = slots.get(ip) ?? new Set<{ expires: number }>();
+    if (entries.size >= maximum) return null;
+    const slot = { expires: now + windowMs };
+    entries.add(slot);
+    slots.set(ip, entries);
+    return () => {
+      entries.delete(slot);
+      if (!entries.size && slots.get(ip) === entries) slots.delete(ip);
+    };
+  };
 }
 
-function prune(now: number, windowMs: number): void {
-  const cutoff = now - windowMs;
-  for (const [key, timestamps] of store.entries()) {
-    const kept = timestamps.filter((t) => t > cutoff);
-    if (kept.length === 0) store.delete(key);
-    else store.set(key, kept);
-  }
-}
-
-/** Max 1 submission per IP per 10 minutes. */
-export function checkSubmitOpeningLimit(request: Request): boolean {
-  const ip = getClientIp(request);
-  const now = Date.now();
-  prune(now, TEN_MINUTES_MS);
-  const timestamps = store.get(ip) ?? [];
-  if (timestamps.length >= 1) return false;
-  store.set(ip, [...timestamps, now]);
-  return true;
-}
-
-/** Max 3 submissions per IP per hour. */
-export function checkContactLimit(request: Request): boolean {
-  const ip = getClientIp(request);
-  const now = Date.now();
-  prune(now, ONE_HOUR_MS);
-  const timestamps = store.get(ip) ?? [];
-  if (timestamps.length >= 3) return false;
-  store.set(ip, [...timestamps, now]);
-  return true;
-}
+export const reserveContact = createLimit(3, 60 * 60 * 1000);
+export const reserveOpening = createLimit(1, 10 * 60 * 1000);

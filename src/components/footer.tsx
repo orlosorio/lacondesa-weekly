@@ -10,8 +10,8 @@ import { Partners } from "./guide/partners";
 
 export function Footer() {
   const pathname = usePathname();
-  if (pathname.startsWith("/studio")) return null;
   const es =
+    pathname === "/nueva-apertura" ||
     pathname === "/es" ||
     pathname.startsWith("/es/") ||
     pathname.startsWith("/historias");

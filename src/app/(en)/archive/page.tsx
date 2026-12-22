@@ -1,11 +1,11 @@
-import {PageData} from "@/components/guide/shared";
+import { PageData } from "@/components/guide/shared";
 import { meta } from "@/lib/guide/metadata";
 
 import { JournalSelection } from "@/components/guide/journal";
 import { IllustratedHeading } from "@/components/guide/illustration";
 import { Crumbs } from "@/components/guide/shared";
 import { EmailSignup } from "@/components/email-signup";
-import { getArchiveIssues } from "@/sanity/fetch";
+import { issues } from "@/content/collections";
 
 export const metadata = meta(
   "en",
@@ -14,23 +14,25 @@ export const metadata = meta(
   "Browse La Condesa Weekly, our Thursday newsletter, and recent stories from the neighborhood.",
 );
 
-export default async function ArchivePage() {
-  const { issues, usingSanity } = await getArchiveIssues();
+export default function ArchivePage() {
   return (
     <main lang="en" className="guide shell interior journal-index">
-      <PageData path="/archive" name="Newsletter archive" type="CollectionPage"/>
+      <PageData
+        path="/archive"
+        name="Newsletter archive"
+        type="CollectionPage"
+      />
       <Crumbs lang="en" items={[["Archive", "/archive"]]} />
       <IllustratedHeading art="letter">
         <h1>Newsletter archive</h1>
         <p className="deck">
-          {usingSanity
+          {issues.length > 0
             ? "An index of past editions of La Condesa Weekly."
             : "Past issues aren’t online yet. In the meantime, browse the latest stories from our journal."}
         </p>
       </IllustratedHeading>
 
-      {/* Sanity stores issue titles and dates, without a web edition or body. */}
-      {usingSanity && (
+      {issues.length > 0 && (
         <ol className="mb-12">
           {issues.map((issue) => (
             <li key={issue.slug} className="border-b border-border py-5">

@@ -1,12 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import {
-  getTeamMembers,
-  getTeamMemberBySlug,
-  getAuthorContent,
-  type SanityTeamMember,
-} from "@/sanity/fetch";
-import { urlFor } from "@/sanity/image";
+import { members, memberFor } from "@/content/team";
+import { articles } from "@/content/journal";
 import {
   aboutPath,
   teamPath,
@@ -22,11 +17,6 @@ import { IllustratedHeading } from "./illustration";
 
 type Editor = (typeof editors)[number];
 type Props = { lang: Lang };
-function portrait(member?: SanityTeamMember | null) {
-  return member?.photo && typeof member.photo === "object"
-    ? urlFor(member.photo).width(800).height(800).fit("crop").quality(88).url()
-    : null;
-}
 function Photo({
   src,
   name,
@@ -48,13 +38,10 @@ function Photo({
     />
   ) : null;
 }
-export async function Team({ lang }: Props) {
+export function Team({ lang }: Props) {
   const es = lang === "es";
   const title = es ? "Equipo" : "Team";
-  const people = await getTeamMembers();
-  const contributors = people.filter(
-    (p) => p.slug && !editorFor(p.slug) && !p._id.startsWith("placeholder"),
-  );
+  const contributors = members.filter((p) => !editorFor(p.slug));
   return (
     <main className="guide shell interior" lang={lang}>
       <Crumbs lang={lang} items={[[title, teamPath(lang)]]} />
@@ -76,10 +63,10 @@ export async function Team({ lang }: Props) {
       </IllustratedHeading>
       <div className="editors-grid">
         {editors.map((e) => {
-          const member = people.find((p) => p.slug === e.slug);
+          const member = memberFor(e.slug);
           return (
             <Link href={authorPath(e.slug, lang)} key={e.slug}>
-              <Photo src={portrait(member)} name={e.name} />
+              <Photo src={member?.photo ?? null} name={e.name} />
               <p className="kicker">{e.role[lang]}</p>
               <h2>{e.name}</h2>
               <p>{e.intro[lang]}</p>
@@ -95,8 +82,8 @@ export async function Team({ lang }: Props) {
           <h2>{es ? "Colaboradores" : "Contributors"}</h2>
           <div className="contributors">
             {contributors.map((c) => (
-              <Link href={"/team/" + c.slug} key={c._id}>
-                <Photo src={portrait(c)} name={c.name} />
+              <Link href={"/team/" + c.slug} key={c.slug}>
+                <Photo src={c.photo} name={c.name} />
                 <h3>{c.name} ↗</h3>
                 <p>{es ? "Perfil en inglés" : c.role}</p>
               </Link>
@@ -111,17 +98,10 @@ export async function Team({ lang }: Props) {
   );
 }
 
-export async function EditorPage({
-  lang,
-  editor: e,
-}: Props & { editor: Editor }) {
+export function EditorPage({ lang, editor: e }: Props & { editor: Editor }) {
   const es = lang === "es";
-  const member = await getTeamMemberBySlug(e.slug);
-  const photo = portrait(member);
-  const work = member ? await getAuthorContent(member._id) : null;
-  const pieces = work
-    ? [...work.articles, ...work.listicles].filter((item) => item.slug)
-    : [];
+  const photo = memberFor(e.slug)?.photo ?? null;
+  const pieces = articles.filter((article) => article.author === e.slug);
   const path = authorPath(e.slug, lang);
   const other = editors.find((person) => person.slug !== e.slug)!;
   return (
@@ -145,7 +125,7 @@ export async function EditorPage({
             jobTitle: e.role[lang],
             description: e.intro[lang],
             url: origin + path,
-            ...(photo ? { image: photo } : {}),
+            ...(photo ? { image: origin + photo } : {}),
             sameAs: e.sameAs,
             memberOf: publisher,
             knowsAbout: e.topics[lang].split(", "),
@@ -185,15 +165,8 @@ export async function EditorPage({
           <h2>{es ? "Publicaciones" : "Selected work"}</h2>
           <div>
             {pieces.map((item) => (
-              <p key={item._id}>
-                <Link
-                  href={
-                    (item._type === "article" ? "/blog/" : "/lists/") +
-                    item.slug
-                  }
-                >
-                  {item.title} ↗
-                </Link>
+              <p key={item.slug}>
+                <Link href={"/blog/" + item.slug}>{item.title} ↗</Link>
               </p>
             ))}
             {e.slug === "monica-belot" ? (

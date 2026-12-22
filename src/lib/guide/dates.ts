@@ -1,6 +1,6 @@
 import type { Lang } from "./places";
 
-// Sanity timestamps describe instants. Local publication dates describe calendar
+// ISO timestamps describe instants. Local publication dates describe calendar
 // days and must stay on that day, even when builds run in a different timezone.
 const dayOnly = /^\d{4}-\d{2}-\d{2}$/;
 const mexicoDay = new Intl.DateTimeFormat("sv-SE", {
@@ -25,8 +25,7 @@ export function articleDates(
 ) {
   const datePublished = iso(published);
   const timestamp = iso(updated);
-  // Match the precision of the publication date. The CMS may have saved
-  // a scheduled post on the preceding evening in Mexico City.
+  // A scheduled post may have been saved the preceding evening in Mexico City.
   const modified =
     timestamp &&
     datePublished &&

@@ -1,5 +1,5 @@
 import { receiveInquiry } from "@/lib/inbox";
-import { checkContactLimit } from "@/lib/rate-limit";
+import { isMailbox, singleLine } from "@/lib/email";
 
 const invalid = () => Response.json({ error: "invalid" }, { status: 400 });
 
@@ -33,8 +33,8 @@ export async function POST(request: Request) {
     (language !== "es" && language !== "en") ||
     !name ||
     name.length > 100 ||
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !isMailbox(email) ||
+    ![name, business, area, profile].every(singleLine) ||
     !business ||
     business.length > 140 ||
     !area ||
@@ -44,21 +44,19 @@ export async function POST(request: Request) {
     message.length > 3000
   )
     return invalid();
-  if (!checkContactLimit(request))
+  const result = await receiveInquiry(request, {
+    kind,
+    language,
+    name,
+    email,
+    business,
+    area,
+    profile,
+    message,
+  });
+  if (result === "limit")
     return Response.json({ error: "limit" }, { status: 429 });
-  try {
-    await receiveInquiry({
-      kind,
-      language,
-      name,
-      email,
-      business,
-      area,
-      profile,
-      message,
-    });
-    return Response.json({ success: true }, { status: 201 });
-  } catch {
+  if (result !== "sent")
     return Response.json({ error: "unavailable" }, { status: 503 });
-  }
+  return Response.json({ success: true }, { status: 201 });
 }

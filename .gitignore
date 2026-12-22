@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local recovery exports may include personal data. Never commit or serve them.
+/.private-backups/

@@ -1,7 +1,4 @@
-/**
- * Demo / offline restaurant listings. At runtime the app prefers published
- * `restaurant` documents from Sanity when configured (`restaurants-service.ts`).
- */
+/** Offline demo listings are kept out of the published directory. */
 import type { Restaurant } from "@/types/restaurant";
 import { slugifyCategory } from "@/lib/restaurant-slug";
 import { curiosaRestaurant } from "./restaurants-curiosa";

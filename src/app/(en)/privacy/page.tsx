@@ -40,16 +40,16 @@ export default function PrivacyPage() {
           <h2>Business requests and contact</h2>
           <p>
             We use the contact details, business information and messages you
-            send to review your request and respond. Our team can access
-            inquiries in a private inbox in Sanity. Sending a request does not
+            send to review your request and respond. Resend delivers your
+            message and any attached photos to our team by email. Sending a request does not
             sign you up for the newsletter. We may use business details you
             submit for publication in our directory or editorial coverage.
           </p>
           <p lang="es">
             Usamos tus datos de contacto, la información de tu negocio y tu
-            mensaje para revisar tu solicitud y responderte. El equipo accede a
-            las solicitudes en una bandeja privada en Sanity. Enviar una
-            solicitud no te suscribe al boletín. Podemos publicar los datos del
+            mensaje para revisar tu solicitud y responderte. Resend entrega tu
+            mensaje y las fotos adjuntas al correo del equipo. Enviar una solicitud
+            no te suscribe al boletín. Podemos publicar los datos del
             negocio que nos envíes para el directorio o la cobertura editorial.
           </p>
           <h2>Saved places and analytics</h2>
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
             this device. Remove a bookmark by selecting it again.
           </p>
           <p>
-            We use Vercel Analytics, Google Analytics and PostHog to understand
+            We use Google Analytics and PostHog to understand
             visits, guide readership, saved places, map clicks and completed
             forms. Analytics is on by default. Google Analytics uses cookies and
             PostHog stores a browser identifier locally. You can turn analytics
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
             these events and do not record browsing sessions.
           </p>
           <p lang="es">
-            Usamos Vercel Analytics, Google Analytics y PostHog para medir
+            Usamos Google Analytics y PostHog para medir
             visitas, lecturas de guías, lugares guardados, clics en mapas y
             formularios enviados. La analítica está activada por defecto.
             Google Analytics usa cookies y PostHog guarda un identificador en

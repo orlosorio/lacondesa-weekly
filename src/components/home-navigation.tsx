@@ -27,6 +27,7 @@ export function HomeNavigation({
   translations: Record<string, string>;
 }) {
   const es =
+    pathname === "/nueva-apertura" ||
     pathname === "/es" ||
     pathname.startsWith("/es/") ||
     pathname.startsWith("/historias");

@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getArticles } from "@/sanity/fetch";
+import { articles } from "@/content/journal";
 import type { Lang } from "@/lib/guide/places";
 import { Heading } from "./shared";
 
-export async function JournalSelection({ lang }: { lang: Lang }) {
+export function JournalSelection({ lang }: { lang: Lang }) {
   const es = lang === "es";
-  const { sanityArticles } = await getArticles();
-  const posts = sanityArticles
-    ?.filter((post) => post.hasBody && post.slug)
-    .slice(0, 4);
+  const posts = articles.slice(0, 4);
   if (!posts?.length) return null;
   return (
     <section className="band" id="journal">

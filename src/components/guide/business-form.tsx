@@ -88,6 +88,8 @@ export default function BusinessForm({ lang }: { lang: Lang }) {
     try {
       const response = await fetch("/api/business", {
         method: "POST",
+        mode: "same-origin",
+        redirect: "error",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, language: lang }),
       });

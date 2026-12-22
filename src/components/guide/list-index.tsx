@@ -1,11 +1,9 @@
-import { articleDates } from "@/lib/guide/dates";
 import { Updated } from "@/components/guide/updated";
 import { guidePhotos, photos, type Photo } from "@/lib/guide/photos";
 import { PhotoImage } from "./photo";
 import { IllustratedHeading } from "@/components/guide/illustration";
 import { Illustration } from "./illustration";
 import Link from "next/link";
-import { getListicles } from "@/sanity/fetch";
 import { guides, listsPath, guidePath, themes } from "@/lib/guide/guides";
 import type { Lang } from "@/lib/guide/places";
 import { Crumbs, IndexData } from "./shared";
@@ -20,13 +18,8 @@ const topics: Partial<Record<keyof typeof themes, Photo>> = {
   stay: photos.ventana,
   local: photos.perros,
 };
-export default async function ListIndex({ lang }: { lang: Lang }) {
+export default function ListIndex({ lang }: { lang: Lang }) {
   const es = lang === "es";
-  const cms = es
-    ? []
-    : (await getListicles()).filter(
-        (l) => !guides.some((g) => g.slug.en === l.slug),
-      );
   return (
     <main className="guide shell interior" lang={lang}>
       <Crumbs
@@ -46,14 +39,11 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
         lang={lang}
         collection
         name={es ? "Guías de barrio" : "Neighborhood guides"}
-        items={[
-          ...Object.keys(themes).flatMap((theme) =>
-            guides
-              .filter((g) => g.theme === theme)
-              .map((g) => ({ name: g.title[lang], href: guidePath(g, lang) })),
-          ),
-          ...cms.map((l) => ({ name: l.title, href: "/lists/" + l.slug })),
-        ]}
+        items={Object.keys(themes).flatMap((theme) =>
+          guides
+            .filter((g) => g.theme === theme)
+            .map((g) => ({ name: g.title[lang], href: guidePath(g, lang) })),
+        )}
       />
       <nav className="topics" aria-label={es ? "Temas" : "Topics"}>
         {Object.entries(themes).map(([id, title]) => (
@@ -102,23 +92,6 @@ export default async function ListIndex({ lang }: { lang: Lang }) {
           </section>
         );
       })}
-      {cms.length > 0 && (
-        <section className="band">
-          <h2>From our contributors</h2>
-          {cms.map((l) => (
-            <p key={l._id}>
-              <Link className="under" href={"/lists/" + l.slug}>
-                {l.title} ↗
-                <Updated
-                  lang={lang}
-                  date={articleDates(l.publishedAt, l._updatedAt).dateModified}
-                  compact
-                />
-              </Link>
-            </p>
-          ))}
-        </section>
-      )}
     </main>
   );
 }

@@ -14,13 +14,13 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const slugs = await getAllCategorySlugs();
+export function generateStaticParams() {
+  const slugs = getAllCategorySlugs();
   return slugs.map((slug) => ({ slug }));
 }
 
-async function labelForSlug(slug: string): Promise<string> {
-  const all = await getAllRestaurants();
+function labelForSlug(slug: string): string {
+  const all = getAllRestaurants();
   for (const r of all) {
     for (const c of r.category) {
       if (slugifyCategory(c) === slug) return c;
@@ -31,9 +31,9 @@ async function labelForSlug(slug: string): Promise<string> {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const list = await getRestaurantsByCategorySlug(slug);
+  const list = getRestaurantsByCategorySlug(slug);
   if (list.length === 0) return defaultMetadata;
-  const label = await labelForSlug(slug);
+  const label = labelForSlug(slug);
   const title = `${label} in Mexico City | La Condesa Weekly`;
   const description = `Places in Mexico City: ${label}. Directory with hours and links.`;
   const canonical = `https://lacondesa.mx/categoria/${slug}`;
@@ -53,14 +53,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
-  const list = await getRestaurantsByCategorySlug(slug);
+  const list = getRestaurantsByCategorySlug(slug);
   if (list.length === 0) {
     const oldCategories:Record<string,string> = { cafe:"cafes", breakfast:"cafes","juice-bar":"cafes","breakfast-brunch":"cafes",taqueria:"tacos",mexican:"food","wine-bar":"bars",dinner:"food",tapas:"food",italian:"food" };
     if (Object.hasOwn(oldCategories,slug)) redirect("/spots?category="+oldCategories[slug]);
     notFound();
   }
 
-  const label = await labelForSlug(slug);
+  const label = labelForSlug(slug);
 
   return (
     <div className="min-h-screen bg-background pt-20 lg:pt-24 pb-16">

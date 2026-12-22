@@ -9,27 +9,25 @@ import { origin } from "@/lib/guide/paths";
 import { notFound } from "next/navigation";
 import { ArtImage } from "@/components/guide/art-image";
 import Link from "next/link";
-import { ArticleBody } from "@/components/portable-text";
-import { getArticleBySlug, getArticleSlugs, getArticles } from "@/sanity/fetch";
-import { articles as fallbackArticles } from "@/lib/data";
-import { getBlogPostImageUrl } from "@/lib/blog-images";
+import { ArticleBody } from "@/components/article-body";
+import { articles, articleFor } from "@/content/journal";
+import { memberFor } from "@/content/team";
+import { artPath } from "@/lib/guide/art";
 import type { Metadata } from "next";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const slugs = await getArticleSlugs();
-  return slugs.map((slug) => ({ slug }));
+export function generateStaticParams() {
+  return articles.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { article, sanityArticle, usingSanity } = await getArticleBySlug(slug);
-  const source = usingSanity ? sanityArticle : article;
+  const source = articleFor(slug);
   if (!source) return {};
   return meta(
     "en",
@@ -38,111 +36,29 @@ export async function generateMetadata({
     source.excerpt || source.title,
     "article",
     undefined,
-    articleDates(source.date, source._updatedAt),
+    articleDates(source.date, source.updated),
   );
-}
-
-function renderStaticBody(body: string[]) {
-  const elements: React.ReactNode[] = [];
-
-  for (let i = 0; i < body.length; i++) {
-    const text = body[i];
-    if (text.startsWith("## ")) {
-      elements.push(
-        <h2
-          key={`h2-${i}`}
-          className="font-serif text-2xl font-semibold text-foreground mt-10 mb-4"
-        >
-          {text.slice(3)}
-        </h2>,
-      );
-    } else if (text.startsWith('"')) {
-      elements.push(
-        <blockquote
-          key={`bq-${i}`}
-          className="border-l-4 border-primary pl-5 my-8 italic text-foreground"
-        >
-          <p>{text}</p>
-        </blockquote>,
-      );
-    } else {
-      elements.push(
-        <p
-          key={`p-${i}`}
-          className="text-muted-foreground leading-relaxed mb-6 text-lg"
-        >
-          {text}
-        </p>,
-      );
-    }
-  }
-  return elements;
 }
 
 export default async function BlogArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const { article, sanityArticle, usingSanity } = await getArticleBySlug(slug);
+  const source = articleFor(slug);
+  if (!source) notFound();
 
-  if (!article && !sanityArticle) {
-    notFound();
-  }
-
-  const source = usingSanity ? sanityArticle! : article!;
-  const hasBody = usingSanity ? !!sanityArticle?.body : !!article?.body;
-
-  if (!hasBody) {
-    notFound();
-  }
-
-  const imageSrc = getBlogPostImageUrl(source.slug, source.image);
-
-  /** Related stories exclude "New Openings" (separate carousel) for now. */
-  const EXCLUDE_RELATED_CATEGORY = "New Openings";
-  const { sanityArticles, usingSanity: hasSanityArticleList } =
-    await getArticles();
-
-  const relatedItems =
-    hasSanityArticleList && sanityArticles?.length
-      ? sanityArticles
-          .filter(
-            (a) =>
-              a.slug !== slug &&
-              a.category !== EXCLUDE_RELATED_CATEGORY &&
-              a.hasBody,
-          )
-          .slice(0, 3)
-          .map((a) => ({
-            slug: a.slug,
-            title: a.title,
-            category: a.category,
-            date: articleDates(a.date, a._updatedAt).dateModified,
-            imageSrc: getBlogPostImageUrl(a.slug, a.image, 600),
-          }))
-      : fallbackArticles
-          .filter(
-            (a) =>
-              a.slug !== slug &&
-              a.category !== EXCLUDE_RELATED_CATEGORY &&
-              Boolean(a.body?.length),
-          )
-          .slice(0, 3)
-          .map((a) => ({
-            slug: a.slug,
-            title: a.title,
-            category: a.category,
-            date: articleDates(a.date, a._updatedAt).dateModified,
-            imageSrc: getBlogPostImageUrl(a.slug, a.image, 600),
-          }));
-
-  const author = (
-    source as
-      | typeof sanityArticle
-      | (typeof article & {
-          author?: { _id: string; name: string; slug?: string | null } | null;
-        })
-  )?.author;
+  const imageSrc = artPath(source.art);
+  const relatedItems = articles
+    .filter((a) => a.slug !== slug && a.category !== "New Openings")
+    .slice(0, 3)
+    .map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      category: a.category,
+      date: articleDates(a.date, a.updated).dateModified,
+      imageSrc: artPath(a.art),
+    }));
+  const author = memberFor(source.author);
   const profile = author?.slug ? origin + "/team/" + author.slug : null;
-  const dates = articleDates(source.date, source._updatedAt);
+  const dates = articleDates(source.date, source.updated);
   const articleJsonLd = {
     ...pageSchema("/blog/" + slug, source.title, "en", "Article"),
     "@id": origin + "/blog/" + slug + "#article",
@@ -216,13 +132,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
           </div>
 
           <div className="max-w-prose mx-auto">
-            {usingSanity ? (
-              <ArticleBody body={sanityArticle!.body as unknown[]} />
-            ) : (
-              <div className="prose-condesa">
-                {renderStaticBody(article!.body!)}
-              </div>
-            )}
+            <ArticleBody body={source.body} />
           </div>
         </article>
 

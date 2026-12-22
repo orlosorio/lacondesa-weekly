@@ -1,4 +1,4 @@
-/* Public pages share Style 01. Sanity Studio keeps its own interface. */
+/* Public pages share Style 01. */
 body:has(.he-header) #home-content:not(:has(.guide)) {
   font-family: var(--text);
   line-height: 1.8;
@@ -57,7 +57,6 @@ body:has(.he-header) .stories-card__body { padding-inline: 0; }
 body:has(.he-header) .stories-card__accent-bar, body:has(.he-header) .stories-collection-hero__rule, body:has(.he-header) .stories-pull__rule, body:has(.he-header) .historias-grain { display: none; }
 body:has(.he-header) .stories-qa-pair:nth-child(even) { background: transparent; }
 body:has(.he-header) .stories-footer { border: 0; }
-body:has(.he-header) .wall-of-love-hero, body:has(.he-header) .wall-cork-texture { background: var(--background); background-image: none; }
 @media (max-width: 680px) {
   body:has(.he-header) #home-content:not(:has(.guide)) h1 { font-size: 36px; }
 }

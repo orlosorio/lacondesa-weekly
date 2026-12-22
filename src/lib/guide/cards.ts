@@ -67,7 +67,6 @@ add("/privacy", "Privacy policy", "deco");
 add("/terms", "Terms of service", "books");
 add("/stories", "People of La Condesa", "flowers");
 add("/historias", "Historias de La Condesa", "flowers");
-add("/wall-of-love", "Neighborhood favorites", "comedor");
 add("/blog", "The journal", "news");
 add("/subscribe", "A letter from the neighborhood", "letter");
 add("/archive", "The newsletter archive", "letter");

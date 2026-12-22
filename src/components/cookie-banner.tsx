@@ -8,7 +8,6 @@ import {
   recordLink,
   recordPage,
 } from "@/lib/analytics";
-import { Analytics } from "@vercel/analytics/react";
 
 const subscribe = (notify: () => void) => {
   window.addEventListener("storage", notify);
@@ -42,15 +41,6 @@ export function CookieBanner({ es }: { es: boolean }) {
   }
   return (
     <div className="cookie">
-      {enabled && (
-        <Analytics
-          beforeSend={(event) => {
-            if (!analyticsAllowed()) return null;
-            const url = new URL(event.url, location.origin);
-            return { ...event, url: url.origin + url.pathname };
-          }}
-        />
-      )}
       <a href="/privacy">{es ? "Privacidad" : "Privacy"}</a>
       {enabled !== undefined && (
         <button aria-pressed={enabled} onClick={toggle}>

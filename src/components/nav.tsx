@@ -9,7 +9,6 @@ export function Navigation({
   translations: Record<string, string>;
 }) {
   const pathname = usePathname();
-  if (pathname.startsWith("/studio")) return null;
   return (
     <HomeNavigation
       key={pathname}
